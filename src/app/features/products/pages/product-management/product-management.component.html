@@ -1,0 +1,240 @@
+<main class="product-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Inventory / <strong>Products</strong></nav>
+      <h1>Product Inventory</h1>
+      <div class="summary-line">
+        <span>Total SKUs: <strong>{{ metrics()?.totalSkus ?? 0 }}</strong></span>
+        <span>Active Products: <strong>{{ metrics()?.activeProducts ?? 0 }}</strong></span>
+      </div>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">add</span>
+      Add Product
+    </button>
+  </div>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search products, SKUs..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+    <select #categorySelect (change)="applyCategory(categorySelect.value)">
+      <option value="0">All categories</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+    <select #stockSelect (change)="applyStockStatus(stockSelect.value)">
+      <option value="all">All stock</option>
+      <option value="in_stock">In stock</option>
+      <option value="low_stock">Low stock</option>
+      <option value="out_of_stock">Out of stock</option>
+    </select>
+    <select #taxSelect (change)="applyTaxRate(taxSelect.value)">
+      <option value="0">All tax slabs</option>
+      @for (rate of taxRates(); track rate.id) {
+        <option [value]="rate.id">{{ rate.name }}</option>
+      }
+    </select>
+    <select #statusSelect (change)="applyStatus(statusSelect.value)">
+      <option value="all">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Stock Level</th>
+            <th class="numeric">Unit Price</th>
+            <th>Tax Slab</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="8" class="empty-cell">Loading products...</td></tr>
+          } @else if (products().length === 0) {
+            <tr><td colspan="8" class="empty-cell">No products found.</td></tr>
+          } @else {
+            @for (product of products(); track product.id) {
+              <tr>
+                <td class="mono">{{ product.sku }}</td>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(product) }}</span>
+                    <div>
+                      <strong>{{ product.name }}</strong>
+                      <small>{{ product.hsnSacCode || 'HSN not set' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ product.category?.name || 'Uncategorized' }}</td>
+                <td>
+                  <span class="stock-pill" [class.low]="product.stock.status === 'low_stock'" [class.out]="product.stock.status === 'out_of_stock'">
+                    {{ stockLabel(product) }}
+                  </span>
+                  <small class="stock-qty">{{ formatStock(product) }}</small>
+                </td>
+                <td class="numeric mono">{{ formatMoney(product.sellingPrice) }}</td>
+                <td>{{ product.taxRate?.name || 'Not set' }}</td>
+                <td>
+                  <button class="status-toggle" type="button" [class.active]="product.isActive" (click)="toggleActive(product, $event)">
+                    <span></span>{{ product.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="Adjust stock" (click)="openStockForm(product, $event)">
+                    <span class="material-symbols-outlined">inventory</span>
+                  </button>
+                  <button type="button" title="Edit product" (click)="openEditForm(product, $event)">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="metric-grid">
+    <article><span>Total SKUs</span><strong>{{ metrics()?.totalSkus ?? 0 }}</strong></article>
+    <article><span>Low Stock Items</span><strong>{{ metrics()?.lowStockItems ?? 0 }}</strong></article>
+    <article><span>Out of Stock</span><strong>{{ metrics()?.outOfStockItems ?? 0 }}</strong></article>
+    <article><span>Inventory Value</span><strong>{{ formatMoney(metrics()?.inventoryValue ?? 0) }}</strong></article>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="productForm" (ngSubmit)="saveProduct()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create product' : 'Edit product' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Product' : selectedProduct()?.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+      <div class="form-grid">
+        <label>SKU <input type="text" formControlName="sku"></label>
+        <label>Product name <input type="text" formControlName="name"></label>
+        <label>
+          Category
+          <select formControlName="categoryId">
+            <option [ngValue]="0">Uncategorized</option>
+            @for (category of categories(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Tax slab
+          <select formControlName="taxRateId">
+            <option [ngValue]="0">Not set</option>
+            @for (rate of taxRates(); track rate.id) {
+              <option [ngValue]="rate.id">{{ rate.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Unit <input type="text" formControlName="unit"></label>
+        <label>HSN/SAC code <input type="text" formControlName="hsnSacCode"></label>
+        <label>Selling price <input type="number" min="0" formControlName="sellingPrice"></label>
+        <label>Cost price <input type="number" min="0" formControlName="costPrice"></label>
+        <label>Reorder level <input type="number" min="0" formControlName="reorderLevel"></label>
+        <label>Reorder quantity <input type="number" min="0" formControlName="reorderQuantity"></label>
+        <label class="wide">Description <textarea formControlName="description" rows="3"></textarea></label>
+        <label class="wide">Specifications JSON <textarea formControlName="specificationsText" rows="5"></textarea></label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active product</label>
+      </div>
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Product' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}
+
+@if (stockProduct(); as product) {
+  <section class="modal-backdrop">
+    <form class="modal stock-modal" [formGroup]="stockForm" (ngSubmit)="saveStockAdjustment()" novalidate>
+      <header>
+        <div>
+          <p>Adjust stock</p>
+          <h2>{{ product.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeStockForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      @if (stockError()) {
+        <p class="error-banner" role="alert">{{ stockError() }}</p>
+      }
+      <div class="stock-summary">
+        <span>Current available</span>
+        <strong>{{ formatStock(product) }}</strong>
+      </div>
+      <div class="form-grid">
+        <label>
+          Movement type
+          <select formControlName="direction">
+            <option value="in">Add stock</option>
+            <option value="out">Reduce stock</option>
+          </select>
+        </label>
+        <label>Quantity <input type="number" min="0.001" step="0.001" formControlName="quantity"></label>
+        <label>Movement date <input type="date" formControlName="movementDate"></label>
+        <label class="wide">Reason <textarea formControlName="remarks" rows="3"></textarea></label>
+      </div>
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeStockForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Stock Movement' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

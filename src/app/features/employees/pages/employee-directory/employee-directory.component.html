@@ -1,0 +1,368 @@
+<main class="employee-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>HR / <strong>Employee Management</strong></nav>
+      <h1>Employee Directory</h1>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">badge</span>
+      New Employee
+    </button>
+  </div>
+
+  <section class="metrics-grid" aria-label="Employee metrics">
+    <article>
+      <div>
+        <p>Total Workforce</p>
+        <strong>{{ metrics()?.totalEmployees ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined blue">groups</span>
+    </article>
+    <article>
+      <div>
+        <p>Active Employees</p>
+        <strong>{{ metrics()?.activeEmployees ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined amber">verified_user</span>
+    </article>
+    <article>
+      <div>
+        <p>New This Month</p>
+        <strong>{{ metrics()?.newThisMonth ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined green">person_add</span>
+    </article>
+    <article>
+      <div>
+        <p>Active Rate</p>
+        <strong>{{ activeRate() }}%</strong>
+      </div>
+      <span class="material-symbols-outlined red-soft">monitoring</span>
+    </article>
+  </section>
+
+  <section class="table-card">
+    <div class="table-toolbar">
+      <div class="filters">
+        <div class="search-box">
+          <span class="material-symbols-outlined">search</span>
+          <input
+            #searchInput
+            type="search"
+            placeholder="Search employees..."
+            (keyup.enter)="applySearch(searchInput.value)"
+          >
+        </div>
+
+        <select #departmentFilter (change)="applyDepartmentFilter(departmentFilter.value)">
+          <option value="">All departments</option>
+          @for (department of departments(); track department.id) {
+            <option [value]="department.id">{{ department.name }}</option>
+          }
+        </select>
+
+        <input
+          #designationInput
+          class="filter-input"
+          type="search"
+          placeholder="Designation"
+          (keyup.enter)="applyDesignationFilter(designationInput.value)"
+        >
+
+        <select #statusFilter (change)="applyStatusFilterValue(statusFilter.value)">
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+
+        <button class="secondary-action" type="button" (click)="loadInitialData()">
+          <span class="material-symbols-outlined">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <span class="range-label">Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee Name</th>
+            <th>Employee ID</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Joining Date</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="7" class="empty-cell">Loading employees...</td></tr>
+          } @else if (employees().length === 0) {
+            <tr><td colspan="7" class="empty-cell">No employees found.</td></tr>
+          } @else {
+            @for (employee of employees(); track employee.id) {
+              <tr class="clickable-row" (click)="viewProfile(employee.id)">
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(employee) }}</span>
+                    <div>
+                      <strong>{{ employee.fullName }}</strong>
+                      <small>{{ employee.email || employee.phone || 'No contact added' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ employee.employeeCode }}</td>
+                <td>{{ employee.department?.name || 'Unassigned' }}</td>
+                <td>{{ employee.designation || 'Not set' }}</td>
+                <td class="mono">{{ formatDate(employee.dateOfJoining) }}</td>
+                <td>
+                  <button
+                    class="status-toggle"
+                    type="button"
+                    [class.active]="employee.isActive"
+                    [disabled]="togglingEmployeeId() === employee.id"
+                    (click)="toggleActive(employee, $event)"
+                  >
+                    <span></span>
+                    {{ employee.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="Edit employee" (click)="openEditForm(employee, $event)">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button type="button" title="View profile" (click)="$event.stopPropagation(); viewProfile(employee.id)">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <label>
+        Rows per page:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+
+      <div class="pager">
+        <button type="button" (click)="goToPage(1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">first_page</span>
+        </button>
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+        <button type="button" (click)="goToPage(totalPages())" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">last_page</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="insights-grid">
+    <article class="department-card">
+      <h2>Department Distribution</h2>
+      @if ((metrics()?.departmentDistribution ?? []).length === 0) {
+        <p class="muted">No active departments found.</p>
+      } @else {
+        @for (department of metrics()?.departmentDistribution ?? []; track department.departmentId) {
+          <div class="distribution-row">
+            <div>
+              <span>{{ department.departmentName }}</span>
+              <strong>{{ department.employeeCount }}</strong>
+            </div>
+            <div class="bar"><span [style.width.%]="departmentPercent(department.employeeCount)"></span></div>
+          </div>
+        }
+      }
+    </article>
+
+    <article class="birthday-card">
+      <h2>Upcoming Birthdays</h2>
+      @if ((metrics()?.upcomingBirthdays ?? []).length === 0) {
+        <p class="muted">No birthdays in the next 30 days.</p>
+      } @else {
+        @for (birthday of metrics()?.upcomingBirthdays ?? []; track birthday.id) {
+          <button type="button" class="birthday-row" (click)="viewProfile(birthday.id)">
+            <span class="material-symbols-outlined">cake</span>
+            <span>
+              <strong>{{ birthday.fullName }}</strong>
+              <small>{{ formatDate(birthday.dateOfBirth) }}</small>
+            </span>
+          </button>
+        }
+      }
+    </article>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="employeeForm" (ngSubmit)="saveEmployee()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create employee' : 'Edit employee' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Employee' : selectedEmployee()?.fullName }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>
+          Employee code
+          <input type="text" formControlName="employeeCode" placeholder="EMP-001">
+          @if (employeeForm.controls.employeeCode.touched && employeeForm.controls.employeeCode.errors) {
+            <span class="field-error">Employee code is required</span>
+          }
+        </label>
+
+        <label>
+          Full name
+          <input type="text" formControlName="fullName" placeholder="Employee name">
+          @if (employeeForm.controls.fullName.touched && employeeForm.controls.fullName.errors) {
+            <span class="field-error">Full name is required</span>
+          }
+        </label>
+
+        <label>
+          Department
+          <select formControlName="departmentId">
+            <option [ngValue]="0">Unassigned</option>
+            @for (department of departments(); track department.id) {
+              <option [ngValue]="department.id">{{ department.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Designation
+          <input type="text" formControlName="designation" placeholder="Sales Executive">
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email" placeholder="employee@company.com">
+          @if (employeeForm.controls.email.touched && employeeForm.controls.email.errors) {
+            <span class="field-error">Enter a valid email address</span>
+          }
+        </label>
+
+        <label>
+          Phone
+          <input type="tel" formControlName="phone" placeholder="+91 98765 43210">
+        </label>
+
+        <label>
+          Joining date
+          <input type="date" formControlName="dateOfJoining">
+        </label>
+
+        <label>
+          Date of birth
+          <input type="date" formControlName="dateOfBirth">
+        </label>
+
+        <label>
+          Gender
+          <select formControlName="gender">
+            <option value="">Not set</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+
+        <label>
+          City
+          <input type="text" formControlName="city" placeholder="Mumbai">
+        </label>
+
+        <label class="wide">
+          Address
+          <input type="text" formControlName="address" placeholder="Street address">
+        </label>
+
+        <label>
+          State
+          <input type="text" formControlName="state" placeholder="Maharashtra">
+        </label>
+
+        <label>
+          Pincode
+          <input type="text" formControlName="pincode" placeholder="400001">
+        </label>
+
+        <label>
+          Bank name
+          <input type="text" formControlName="bankName">
+        </label>
+
+        <label>
+          Account number
+          <input type="text" formControlName="bankAccountNumber">
+        </label>
+
+        <label>
+          IFSC code
+          <input type="text" formControlName="bankIfscCode">
+        </label>
+
+        <label>
+          Bank branch
+          <input type="text" formControlName="bankBranch">
+        </label>
+
+        <label>
+          Emergency contact
+          <input type="text" formControlName="emergencyContactName">
+        </label>
+
+        <label>
+          Emergency phone
+          <input type="tel" formControlName="emergencyContactPhone">
+        </label>
+
+        <label>
+          Relation
+          <input type="text" formControlName="emergencyContactRelation">
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive">
+          Active employee
+        </label>
+      </div>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Employee' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

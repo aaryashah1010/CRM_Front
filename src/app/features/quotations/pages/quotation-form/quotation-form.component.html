@@ -1,0 +1,287 @@
+<main class="form-page">
+  <div class="title-row">
+    <div class="page-heading">
+      <nav>
+        <button type="button" class="link" (click)="cancel()">Quotations</button>
+        <span class="material-symbols-outlined">chevron_right</span>
+        <strong>{{ mode() === 'create' ? 'New Quotation' : (quotation()?.quotationNumber || '—') }}</strong>
+      </nav>
+      <h1>{{ mode() === 'create' ? 'Create New Quotation' : 'Edit Quotation' }}</h1>
+      <p class="subtitle">Drafting a formal business proposal for itemized trade goods.</p>
+    </div>
+    <div class="status-area">
+      @if (status(); as st) {
+        <span class="status-pill" [attr.data-tone]="statusTone(st)">{{ statusLabel(st) }}</span>
+      } @else {
+        <span class="status-pill" data-tone="default">Draft Mode</span>
+      }
+      @if (quotation(); as q) {
+        <span class="quote-id">{{ q.quotationNumber }}</span>
+      }
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="banner error" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (successMessage()) {
+    <p class="banner success" role="status">{{ successMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <section class="empty-state">Loading quotation...</section>
+  } @else {
+    <form [formGroup]="quotationForm" (ngSubmit)="saveDraft()" novalidate>
+      <!-- Header card: customer + dates -->
+      <section class="card">
+        <div class="card-grid">
+          <label class="span-6">
+            <span class="field-label">Customer</span>
+            <select formControlName="customerId" (change)="onCustomerChange()">
+              <option [ngValue]="0">— Select customer —</option>
+              @for (customer of customers(); track customer.id) {
+                <option [ngValue]="customer.id">{{ customer.name }} ({{ customer.customerCode }})</option>
+              }
+            </select>
+            @if (quotationForm.controls.customerId.touched && quotationForm.controls.customerId.errors) {
+              <span class="field-error">Please select a customer</span>
+            }
+          </label>
+
+          <label class="span-3">
+            <span class="field-label">Quotation Date</span>
+            <input type="date" formControlName="quotationDate">
+            @if (quotationForm.controls.quotationDate.touched && quotationForm.controls.quotationDate.errors) {
+              <span class="field-error">Quotation date is required</span>
+            }
+          </label>
+
+          <label class="span-3">
+            <span class="field-label">Valid Until</span>
+            <input type="date" formControlName="validUntil">
+            @if (quotationForm.controls.validUntil.touched && quotationForm.controls.validUntil.errors) {
+              <span class="field-error">Valid-until date is required</span>
+            }
+          </label>
+
+          <label class="span-6">
+            <span class="field-label">Payment Term</span>
+            <select formControlName="paymentTermId">
+              <option [ngValue]="null">— Not set —</option>
+              @for (term of paymentTerms(); track term.id) {
+                <option [ngValue]="term.id">{{ term.name }} ({{ term.days }}d)</option>
+              }
+            </select>
+          </label>
+
+          <label class="span-6">
+            <span class="field-label">Billing Address</span>
+            <textarea rows="2" formControlName="billingAddress" placeholder="Customer billing address..."></textarea>
+          </label>
+
+          <label class="span-6">
+            <span class="field-label">Shipping Address</span>
+            <textarea rows="2" formControlName="shippingAddress" placeholder="Shipping address..."></textarea>
+          </label>
+        </div>
+      </section>
+
+      <!-- Items table -->
+      <section class="card">
+        <header class="card-header">
+          <h3>Itemized Products</h3>
+          <button type="button" class="link-btn" (click)="addItem()" [disabled]="!isEditable()">
+            <span class="material-symbols-outlined">add_circle</span> Add line item
+          </button>
+        </header>
+
+        <div class="items-scroll">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-product">Product / Service</th>
+                <th class="col-qty">Qty</th>
+                <th class="col-price">Unit Price</th>
+                <th class="col-disc">Disc %</th>
+                <th class="col-tax">Tax</th>
+                <th class="col-total">Total</th>
+                <th class="col-action"></th>
+              </tr>
+            </thead>
+            <tbody formArrayName="items">
+              @for (group of items.controls; let i = $index; track i) {
+                <tr [formGroupName]="i">
+                  <td class="col-num">{{ (i + 1).toString().padStart(2, '0') }}</td>
+                  <td class="col-product">
+                    <select
+                      class="product-select"
+                      formControlName="productId"
+                      (change)="onProductSelected(i, group.get('productId')?.value)"
+                    >
+                      <option [ngValue]="null">— Select product —</option>
+                      @for (product of products(); track product.id) {
+                        <option [ngValue]="product.id">
+                          {{ product.name }} · {{ product.sku }}
+                        </option>
+                      }
+                    </select>
+                    <input
+                      type="text"
+                      formControlName="productNameSnapshot"
+                      placeholder="Product name (overridable)"
+                      class="product-name-input"
+                    >
+                    <small class="muted mono">SKU: {{ group.get('skuSnapshot')?.value || '—' }}</small>
+                  </td>
+                  <td class="col-qty">
+                    <input type="number" min="0" step="0.001" formControlName="quantity">
+                  </td>
+                  <td class="col-price">
+                    <input type="number" min="0" step="0.01" formControlName="unitPrice">
+                  </td>
+                  <td class="col-disc">
+                    <input type="number" min="0" max="100" step="0.01" formControlName="discountPercent">
+                  </td>
+                  <td class="col-tax">
+                    <div class="tax-grid">
+                      <label>
+                        <small>CGST</small>
+                        <input type="number" min="0" max="100" step="0.01" formControlName="cgstRate">
+                      </label>
+                      <label>
+                        <small>SGST</small>
+                        <input type="number" min="0" max="100" step="0.01" formControlName="sgstRate">
+                      </label>
+                      <label>
+                        <small>IGST</small>
+                        <input type="number" min="0" max="100" step="0.01" formControlName="igstRate">
+                      </label>
+                    </div>
+                  </td>
+                  <td class="col-total mono">
+                    <strong>{{ formatCurrency(itemTotals(i).lineTotal) }}</strong>
+                    <small class="muted">tax {{ formatCurrency(itemTotals(i).taxAmount) }}</small>
+                  </td>
+                  <td class="col-action">
+                    <button
+                      type="button"
+                      class="icon-btn danger"
+                      title="Remove item"
+                      [disabled]="!isEditable() || items.length === 1"
+                      (click)="removeItem(i)"
+                    >
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Footer: terms + totals -->
+      <div class="footer-grid">
+        <section class="card">
+          <header class="card-header">
+            <h3>Terms &amp; Conditions</h3>
+          </header>
+          <div class="card-body">
+            <textarea rows="6" formControlName="termsAndConditions" placeholder="Custom terms..."></textarea>
+          </div>
+        </section>
+
+        <section class="card">
+          <header class="card-header">
+            <h3>Notes</h3>
+          </header>
+          <div class="card-body">
+            <textarea rows="3" formControlName="notes" placeholder="Internal notes..."></textarea>
+          </div>
+        </section>
+
+        <section class="card totals-card">
+          <header class="card-header">
+            <h3>Totals</h3>
+          </header>
+          <div class="totals">
+            <div class="row">
+              <span>Subtotal</span>
+              <span class="mono">{{ formatCurrency(orderTotals().subtotalAmount) }}</span>
+            </div>
+            <div class="row">
+              <span>Discount</span>
+              <span class="mono error-text">−{{ formatCurrency(orderTotals().discountAmount) }}</span>
+            </div>
+            <div class="row">
+              <span>Taxable Amount</span>
+              <span class="mono">{{ formatCurrency(orderTotals().taxableAmount) }}</span>
+            </div>
+            <div class="row">
+              <span>Total Tax (GST)</span>
+              <span class="mono">{{ formatCurrency(orderTotals().taxAmount) }}</span>
+            </div>
+            <div class="row grand">
+              <span>Grand Total</span>
+              <span class="mono">{{ formatCurrency(orderTotals().totalAmount) }}</span>
+            </div>
+            <p class="muted small">Server recalculates and stores authoritative totals.</p>
+          </div>
+        </section>
+      </div>
+
+      @if (formError()) {
+        <p class="banner error" role="alert">{{ formError() }}</p>
+      }
+    </form>
+  }
+
+  <!-- Sticky action footer -->
+  @if (!isLoading() && quotationForm) {
+    <footer class="action-footer">
+      <div class="left">
+        <button type="button" class="ghost-action" (click)="cancel()">
+          <span class="material-symbols-outlined">close</span> Cancel
+        </button>
+      </div>
+      <div class="right">
+        @if (canExpire()) {
+          <button type="button" class="ghost-action" [disabled]="isWorkingAction()" (click)="expireQuotation()">
+            Mark Expired
+          </button>
+        }
+        @if (canReject()) {
+          <button type="button" class="ghost-action danger" [disabled]="isWorkingAction()" (click)="rejectQuotation()">
+            <span class="material-symbols-outlined">block</span> Reject
+          </button>
+        }
+        @if (canApprove()) {
+          <button type="button" class="secondary-action" [disabled]="isWorkingAction()" (click)="approveQuotation()">
+            <span class="material-symbols-outlined">verified</span> Approve
+          </button>
+        }
+        @if (canConvert()) {
+          <button type="button" class="primary-action" [disabled]="isWorkingAction()" (click)="convertToSalesOrder()">
+            <span class="material-symbols-outlined">shopping_cart_checkout</span> Convert to Sales Order
+          </button>
+        }
+        @if (isEditable()) {
+          <button type="button" class="secondary-action" [disabled]="isSaving() || isWorkingAction()" (click)="saveDraft()">
+            <span class="material-symbols-outlined">save</span> {{ isSaving() ? 'Saving...' : 'Save Draft' }}
+          </button>
+        }
+        @if (canSend()) {
+          <button type="button" class="primary-action" [disabled]="isSaving() || isWorkingAction()" (click)="saveAndSend()">
+            <span class="material-symbols-outlined">send</span> {{ isSaving() ? 'Saving...' : 'Send to Customer' }}
+          </button>
+        }
+        @if (mode() === 'create') {
+          <button type="button" class="primary-action" [disabled]="isSaving() || isWorkingAction()" (click)="saveAndSend()">
+            <span class="material-symbols-outlined">send</span> Save &amp; Send
+          </button>
+        }
+      </div>
+    </footer>
+  }
+</main>

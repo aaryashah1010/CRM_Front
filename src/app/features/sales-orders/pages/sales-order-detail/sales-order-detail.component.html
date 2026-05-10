@@ -1,0 +1,272 @@
+<main class="detail-page">
+  <button class="back-link" type="button" (click)="backToList()">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Sales Orders
+  </button>
+
+  @if (errorMessage()) {
+    <p class="banner error" role="alert">{{ errorMessage() }}</p>
+  }
+  @if (actionMessage()) {
+    <p class="banner success" role="status">{{ actionMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <section class="empty-state">Loading sales order...</section>
+  } @else {
+    @if (order(); as order) {
+    <!-- Breadcrumbs & Actions -->
+    <div class="title-row">
+      <nav class="breadcrumbs">
+        <span>Sales Orders</span>
+        <span class="material-symbols-outlined">chevron_right</span>
+        <strong>{{ order.orderNumber }}</strong>
+        <span class="status-pill" [attr.data-tone]="statusTone(order.status)">
+          {{ statusLabel(order.status) }}
+        </span>
+      </nav>
+      <div class="actions">
+        @if (canCancel()) {
+          <button
+            class="ghost-action danger"
+            type="button"
+            [disabled]="isWorking()"
+            (click)="cancelOrder()"
+          >
+            <span class="material-symbols-outlined">close</span>
+            Cancel
+          </button>
+        }
+        @if (canConfirm()) {
+          <button
+            class="secondary-action"
+            type="button"
+            [disabled]="isWorking()"
+            (click)="confirmOrder()"
+          >
+            <span class="material-symbols-outlined">check_circle</span>
+            Confirm Order
+          </button>
+        }
+        @if (canDispatch()) {
+          <button
+            class="primary-action"
+            type="button"
+            [disabled]="isWorking()"
+            (click)="dispatchOrder()"
+          >
+            <span class="material-symbols-outlined">local_shipping</span>
+            Dispatch Order
+          </button>
+        }
+        @if (canCreateInvoice()) {
+          <button
+            class="primary-action"
+            type="button"
+            [disabled]="isWorking()"
+            (click)="createInvoice()"
+          >
+            <span class="material-symbols-outlined">receipt_long</span>
+            Create Invoice
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Status Tracker -->
+    <section class="tracker-card">
+      @if (order.status === 'cancelled') {
+        <div class="cancelled-banner">
+          <span class="material-symbols-outlined">cancel</span>
+          <div>
+            <strong>This order was cancelled.</strong>
+            <small>No further actions are available.</small>
+          </div>
+        </div>
+      } @else {
+        <div class="tracker">
+          <div class="tracker-line"></div>
+          <div class="tracker-line filled" [style.width.%]="progressPercent()"></div>
+          @for (step of timeline(); track step.status) {
+            <div class="tracker-step" [class.reached]="step.reached" [class.current]="step.current">
+              <div class="tracker-dot">
+                <span class="material-symbols-outlined">{{ step.icon }}</span>
+              </div>
+              <span class="tracker-label">{{ step.label }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Body Grid -->
+    <div class="body-grid">
+      <!-- Left column -->
+      <div class="left-col">
+        <article class="info-card">
+          <header>
+            <h3>Customer Info</h3>
+          </header>
+          <div class="card-body">
+            <div class="customer-row">
+              <span class="avatar-lg">{{ customerInitials(order.customer?.name) }}</span>
+              <div>
+                <p class="primary-line">{{ order.customer?.name || '—' }}</p>
+                <p class="muted-line">ID: {{ order.customer?.customerCode || '—' }}</p>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Email</dt><dd>{{ displayValue(order.customer?.email) }}</dd></div>
+              <div><dt>Phone</dt><dd>{{ displayValue(order.customer?.phone) }}</dd></div>
+              <div><dt>GSTIN</dt><dd>{{ displayValue(order.customer?.gstNumber) }}</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <article class="info-card">
+          <header>
+            <h3>Shipping &amp; Logistics</h3>
+          </header>
+          <div class="card-body">
+            <div class="address-block">
+              <span class="material-symbols-outlined">location_on</span>
+              <div>
+                <p class="primary-line">Shipping Address</p>
+                <p class="muted-line preserve">{{ order.shippingAddress || 'Not provided' }}</p>
+              </div>
+            </div>
+            <dl>
+              <div>
+                <dt>Order Date</dt>
+                <dd class="mono">{{ formatDate(order.orderDate) }}</dd>
+              </div>
+              <div>
+                <dt>Expected Delivery</dt>
+                <dd class="mono">{{ formatDate(order.expectedDeliveryDate) }}</dd>
+              </div>
+              <div>
+                <dt>Payment Term</dt>
+                <dd>{{ order.paymentTerm?.name || 'Not set' }}</dd>
+              </div>
+              <div>
+                <dt>Assigned To</dt>
+                <dd>{{ order.assignedTo?.fullName || 'Unassigned' }}</dd>
+              </div>
+              @if (order.quotation) {
+                <div>
+                  <dt>From Quotation</dt>
+                  <dd class="mono">{{ order.quotation.quotationNumber }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+        </article>
+
+        <article class="info-card">
+          <header>
+            <h3>Billing Address</h3>
+          </header>
+          <div class="card-body">
+            <p class="muted-line preserve">{{ order.billingAddress || 'Not provided' }}</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right column -->
+      <div class="right-col">
+        <article class="info-card">
+          <header class="row-between">
+            <h3>Order Items</h3>
+            <span class="muted-line">{{ order.items.length }} item(s)</span>
+          </header>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU / Item</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Unit Price</th>
+                  <th class="num">Discount</th>
+                  <th class="num">Tax</th>
+                  <th class="num">Line Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (order.items.length === 0) {
+                  <tr><td colspan="6" class="empty-cell">No items.</td></tr>
+                } @else {
+                  @for (item of order.items; track item.id) {
+                    <tr>
+                      <td>
+                        <div class="item-cell">
+                          <strong>{{ item.productNameSnapshot }}</strong>
+                          <small class="mono">{{ item.skuSnapshot || '—' }}</small>
+                        </div>
+                      </td>
+                      <td class="num mono">{{ item.quantity }} {{ item.unit }}</td>
+                      <td class="num mono">{{ formatCurrency(item.unitPrice) }}</td>
+                      <td class="num mono">
+                        {{ item.discountPercent }}%
+                        @if (item.discountAmount > 0) {
+                          <small>−{{ formatCurrency(item.discountAmount) }}</small>
+                        }
+                      </td>
+                      <td class="num mono">
+                        {{ item.taxRate }}%
+                        @if (item.taxAmount > 0) {
+                          <small>{{ formatCurrency(item.taxAmount) }}</small>
+                        }
+                      </td>
+                      <td class="num mono"><strong>{{ formatCurrency(item.lineTotal) }}</strong></td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="totals">
+            <div class="totals-grid">
+              <span>Subtotal</span>
+              <span class="mono">{{ formatCurrency(order.subtotalAmount) }}</span>
+              <span>Discount</span>
+              <span class="mono">−{{ formatCurrency(order.discountAmount) }}</span>
+              <span>Taxable Amount</span>
+              <span class="mono">{{ formatCurrency(order.taxableAmount) }}</span>
+              @if (order.cgstAmount > 0) {
+                <span>CGST</span>
+                <span class="mono">{{ formatCurrency(order.cgstAmount) }}</span>
+              }
+              @if (order.sgstAmount > 0) {
+                <span>SGST</span>
+                <span class="mono">{{ formatCurrency(order.sgstAmount) }}</span>
+              }
+              @if (order.igstAmount > 0) {
+                <span>IGST</span>
+                <span class="mono">{{ formatCurrency(order.igstAmount) }}</span>
+              }
+              @if (order.roundOffAmount !== 0) {
+                <span>Round Off</span>
+                <span class="mono">{{ formatCurrency(order.roundOffAmount) }}</span>
+              }
+              <span class="grand">Order Total</span>
+              <span class="grand mono">{{ formatCurrency(order.totalAmount) }}</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="info-card">
+          <header>
+            <h3>Internal Notes</h3>
+          </header>
+          <div class="card-body">
+            <p class="muted-line preserve">{{ order.notes || 'No notes added for this order.' }}</p>
+          </div>
+        </article>
+      </div>
+    </div>
+    } @else {
+      <section class="empty-state">Sales order not found.</section>
+    }
+  }
+</main>

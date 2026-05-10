@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary": "#ffffff",
+                "primary-fixed": "#d8e2ff",
+                "primary": "#031635",
+                "surface-container-lowest": "#ffffff",
+                "on-tertiary-fixed": "#291800",
+                "on-error": "#ffffff",
+                "inverse-surface": "#303033",
+                "secondary-fixed": "#d8e3fa",
+                "outline-variant": "#c5c6cf",
+                "inverse-on-surface": "#f2f0f3",
+                "error-container": "#ffdad6",
+                "primary-container": "#1a2b4b",
+                "on-primary": "#ffffff",
+                "surface": "#fbf8fc",
+                "on-secondary-fixed": "#111c2c",
+                "secondary-container": "#d5e0f7",
+                "surface-dim": "#dbd9dc",
+                "secondary": "#545f72",
+                "on-tertiary": "#ffffff",
+                "tertiary": "#231400",
+                "background": "#fbf8fc",
+                "primary-fixed-dim": "#b6c6ef",
+                "on-primary-container": "#8293b8",
+                "surface-container-highest": "#e4e2e5",
+                "on-error-container": "#93000a",
+                "surface-variant": "#e4e2e5",
+                "tertiary-fixed": "#ffddb1",
+                "surface-container-high": "#e9e7eb",
+                "on-surface-variant": "#44474e",
+                "error": "#ba1a1a",
+                "surface-tint": "#4e5e81",
+                "outline": "#75777f",
+                "on-tertiary-container": "#b08d5b",
+                "tertiary-container": "#3e2700",
+                "surface-container": "#efedf0",
+                "on-primary-fixed-variant": "#364768",
+                "tertiary-fixed-dim": "#e8c08a",
+                "on-background": "#1b1b1e",
+                "on-primary-fixed": "#081b3a",
+                "on-tertiary-fixed-variant": "#5d4217",
+                "on-surface": "#1b1b1e",
+                "surface-container-low": "#f5f3f6",
+                "inverse-primary": "#b6c6ef",
+                "surface-bright": "#fbf8fc",
+                "on-secondary-container": "#586377",
+                "secondary-fixed-dim": "#bcc7dd",
+                "on-secondary-fixed-variant": "#3c475a"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "md": "16px",
+                "lg": "24px",
+                "xs": "4px",
+                "base": "4px",
+                "gutter": "12px",
+                "sm": "8px",
+                "margin": "20px",
+                "xl": "32px"
+            },
+            "fontFamily": {
+                "label-bold": ["Inter"],
+                "h1": ["Inter"],
+                "label-subtle": ["Inter"],
+                "h3": ["Inter"],
+                "body-base": ["Inter"],
+                "h2": ["Inter"],
+                "data-mono": ["jetbrainsMono"],
+                "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                "label-subtle": ["12px", {"lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500"}],
+                "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                "body-base": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                "h2": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "data-mono": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}],
+                "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c5c6cf; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-base antialiased min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col py-md bg-primary dark:bg-primary-container docked left-0 h-full w-60 z-50 overflow-y-auto shadow-sm">
+<div class="px-md mb-xl">
+<h1 class="font-h3 text-h3 text-on-primary dark:text-on-primary-container">Global Trade</h1>
+<p class="font-label-subtle text-label-subtle text-on-primary/70">Management Portal</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="group">group</span>
+                User Management
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="inventory_2">inventory_2</span>
+                Products
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="shopping_cart">shopping_cart</span>
+                Sales Orders
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="warehouse">warehouse</span>
+                Inventory
+            </a>
+<a class="flex items-center bg-secondary-container text-on-secondary-container font-bold rounded-lg mx-2 px-4 py-2 scale-95 active:scale-90 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="settings">settings</span>
+                Settings
+            </a>
+</nav>
+<div class="mt-auto px-md space-y-1">
+<a class="flex items-center text-on-primary/70 hover:text-on-primary px-2 py-2 hover:bg-on-primary/10 rounded font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="support_agent">support_agent</span>
+                Support
+            </a>
+<a class="flex items-center text-on-primary/70 hover:text-on-primary px-2 py-2 hover:bg-on-primary/10 rounded font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="logout">logout</span>
+                Logout
+            </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 ml-60 min-w-0">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-md h-12 sticky top-0 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline z-40 flat no shadows">
+<div class="flex items-center gap-md">
+<span class="font-h2 text-h2 font-bold text-primary dark:text-inverse-primary">Trading ERP</span>
+<div class="h-6 w-px bg-outline-variant"></div>
+<h2 class="font-h3 text-h3 text-on-surface">System Settings</h2>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex bg-surface-container-low border border-outline-variant rounded px-sm py-xs items-center">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mr-xs" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-48" placeholder="Search settings..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-primary hover:bg-surface-container-high p-1 rounded-full transition-colors" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined text-primary hover:bg-surface-container-high p-1 rounded-full transition-colors" data-icon="help_outline">help_outline</button>
+<button class="bg-primary text-on-primary font-label-bold text-label-bold px-md py-xs rounded hover:opacity-90 transition-opacity">Quick Action</button>
+<img alt="User Profile Avatar" class="h-8 w-8 rounded-full border border-outline-variant object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuApjJvH1KowZQtN-mUCCu7-QKw2FyYsKrIMYmHg1PGpoh3CnbJnZjdyiPLMO2Xf9kFsGT7mKNhT1984kApj0e8kuPnANEs7vG6e5Uc9wKfB5czkk1F_93I83cHLhA5uJO6uWLwO-reeRNdbNvjIyFtAQqfJZuL5IbNowqIXnA9148OAcaWaFJhaqJo37CDzLg69e6uDWsTXIRmqRCBHL1O5fApx9ilt76KVX7DnInip5CFquHkCbua68WTA2VuDv_yCiQfFcraq41US"/>
+</div>
+</header>
+<div class="p-lg flex gap-lg max-w-[1400px] mx-auto">
+<!-- Settings Sidebar -->
+<div class="w-72 flex-shrink-0">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden sticky top-20">
+<div class="p-md bg-surface-container-low border-b border-outline-variant">
+<span class="font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Categories</span>
+</div>
+<nav class="p-sm flex flex-col gap-xs">
+<button class="flex items-center gap-sm px-md py-sm bg-primary-container text-on-primary-container rounded-lg font-label-bold text-label-bold">
+<span class="material-symbols-outlined" data-icon="business">business</span>
+                            Company Profile
+                        </button>
+<button class="flex items-center gap-sm px-md py-sm hover:bg-surface-container-high text-on-surface rounded-lg transition-colors font-label-subtle text-label-subtle">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+                            Financial Settings
+                        </button>
+<button class="flex items-center gap-sm px-md py-sm hover:bg-surface-container-high text-on-surface rounded-lg transition-colors font-label-subtle text-label-subtle">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+                            Invoice Configuration
+                        </button>
+<button class="flex items-center gap-sm px-md py-sm hover:bg-surface-container-high text-on-surface rounded-lg transition-colors font-label-subtle text-label-subtle">
+<span class="material-symbols-outlined" data-icon="person_outline">person_outline</span>
+                            User Preferences
+                        </button>
+<button class="flex items-center gap-sm px-md py-sm hover:bg-surface-container-high text-on-surface rounded-lg transition-colors font-label-subtle text-label-subtle">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+                            System Integration
+                        </button>
+</nav>
+</div>
+</div>
+<!-- Settings Content -->
+<div class="flex-1 space-y-lg">
+<!-- Company Profile Section -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center bg-white">
+<div>
+<h3 class="font-h2 text-h2 text-primary">Company Profile</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Manage your corporate identity and tax information.</p>
+</div>
+<div class="flex gap-sm">
+<button class="px-lg py-sm border border-outline text-on-surface font-label-bold text-label-bold rounded hover:bg-surface-container-low transition-colors">Discard</button>
+<button class="px-lg py-sm bg-primary text-on-primary font-label-bold text-label-bold rounded hover:opacity-90 transition-opacity shadow-sm">Save Changes</button>
+</div>
+</div>
+<div class="p-lg grid grid-cols-12 gap-lg">
+<div class="col-span-4">
+<div class="border-2 border-dashed border-outline-variant rounded-xl p-xl flex flex-col items-center justify-center text-center bg-surface-container-low hover:border-primary transition-colors group cursor-pointer h-full min-h-[240px]">
+<div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-md shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="upload_file">upload_file</span>
+</div>
+<span class="font-label-bold text-label-bold text-primary">Upload Logo</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-xs px-md">Recommended size 512x512px. PNG or SVG only.</p>
+</div>
+</div>
+<div class="col-span-8 space-y-md">
+<div class="grid grid-cols-2 gap-md">
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Legal Business Name</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary text-body-base" type="text" value="Apex Global Trading Pvt Ltd"/>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">GSTIN / Tax ID</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary text-body-base font-data-mono" type="text" value="27AAACA1234A1Z5"/>
+</div>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Registered Office Address</label>
+<textarea class="border border-outline-variant rounded p-md focus:ring-1 focus:ring-primary focus:border-primary text-body-base" rows="3">Level 12, Crystal Tower, Financial District, Mumbai, Maharashtra 400001</textarea>
+</div>
+<div class="grid grid-cols-3 gap-md">
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Primary Email</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary text-body-base" type="email" value="admin@apex-global.com"/>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Contact Phone</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary text-body-base" type="tel" value="+91 22 4567 8900"/>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Website</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary text-body-base" type="url" value="www.apex-global.com"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Configuration Cards Grid -->
+<div class="grid grid-cols-2 gap-lg">
+<!-- Financial Logic Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg space-y-md">
+<div class="flex items-center justify-between mb-sm">
+<h4 class="font-h3 text-h3 text-primary flex items-center gap-xs">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="account_balance">account_balance</span>
+                                Financial Settings
+                            </h4>
+<button class="text-primary font-label-bold text-label-bold hover:underline">Edit Rules</button>
+</div>
+<div class="space-y-md">
+<div class="flex justify-between items-center py-sm border-b border-surface-container">
+<span class="text-on-surface-variant">Primary Currency</span>
+<span class="font-label-bold text-label-bold text-primary px-sm py-xs bg-primary-fixed rounded">USD ($)</span>
+</div>
+<div class="flex justify-between items-center py-sm border-b border-surface-container">
+<span class="text-on-surface-variant">Fiscal Year Start</span>
+<span class="font-body-base">April 1st</span>
+</div>
+<div class="flex justify-between items-center py-sm border-b border-surface-container">
+<span class="text-on-surface-variant">Default Tax Rule</span>
+<span class="font-body-base">GST 18% Exclusive</span>
+</div>
+</div>
+</div>
+<!-- Integration Status Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg space-y-md">
+<div class="flex items-center justify-between mb-sm">
+<h4 class="font-h3 text-h3 text-primary flex items-center gap-xs">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="api">api</span>
+                                Integration Health
+                            </h4>
+<button class="text-primary font-label-bold text-label-bold hover:underline">View Logs</button>
+</div>
+<div class="space-y-sm">
+<div class="flex items-center gap-md p-sm bg-surface-container-low rounded">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="flex-1 font-body-base">Email SMTP (Amazon SES)</span>
+<span class="text-label-subtle font-label-subtle text-green-700 bg-green-100 px-sm py-[2px] rounded">Active</span>
+</div>
+<div class="flex items-center gap-md p-sm bg-surface-container-low rounded">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="flex-1 font-body-base">Payment Gateway (Stripe)</span>
+<span class="text-label-subtle font-label-subtle text-green-700 bg-green-100 px-sm py-[2px] rounded">Active</span>
+</div>
+<div class="flex items-center gap-md p-sm bg-surface-container-low rounded">
+<div class="w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(186,26,26,0.4)]"></div>
+<span class="flex-1 font-body-base">CRM Sync (Salesforce)</span>
+<span class="text-label-subtle font-label-subtle text-error bg-error-container px-sm py-[2px] rounded">Offline</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Invoice Configuration Preview -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-lg border-b border-outline-variant bg-white">
+<h3 class="font-h3 text-h3 text-primary">Invoice Numbering &amp; Prefix</h3>
+</div>
+<div class="p-lg">
+<div class="grid grid-cols-3 gap-xl items-start">
+<div class="space-y-lg">
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Invoice Prefix</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary font-data-mono" type="text" value="INV-"/>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Next Number</label>
+<input class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary font-data-mono" type="number" value="10542"/>
+</div>
+<div class="flex flex-col gap-xs">
+<label class="font-label-bold text-label-bold text-on-surface-variant">Number Padding</label>
+<select class="h-10 border border-outline-variant rounded px-md focus:ring-1 focus:ring-primary focus:border-primary">
+<option>5 Digits (00001)</option>
+<option selected="">6 Digits (000001)</option>
+<option>8 Digits (00000001)</option>
+</select>
+</div>
+</div>
+<div class="col-span-2 bg-surface-container-low border border-outline-variant rounded-xl p-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 p-md opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-[120px]" data-icon="description">description</span>
+</div>
+<div class="relative z-10">
+<span class="font-label-bold text-label-bold text-on-surface-variant block mb-md uppercase tracking-widest">Live Preview</span>
+<div class="bg-white p-xl rounded shadow-sm border border-outline-variant">
+<div class="flex justify-between items-start mb-xl">
+<div class="w-12 h-12 bg-primary-container rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="business">business</span>
+</div>
+<div class="text-right">
+<h5 class="font-h1 text-h1 text-primary">INVOICE</h5>
+<p class="font-data-mono text-lg font-bold text-on-tertiary-container">#INV-010542</p>
+</div>
+</div>
+<div class="space-y-sm mb-lg">
+<div class="h-2 w-1/3 bg-surface-container rounded"></div>
+<div class="h-2 w-1/2 bg-surface-container rounded"></div>
+</div>
+<div class="border-t border-surface-container pt-md">
+<div class="flex justify-between items-center">
+<span class="text-label-subtle font-label-subtle">Amount Due</span>
+<span class="font-h3 text-h3">$ 12,450.00</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer CTA Section -->
+<div class="flex justify-end items-center gap-md py-lg">
+<span class="text-body-sm text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" data-icon="info">info</span>
+                        Last saved 2 minutes ago by admin@apex-global.com
+                    </span>
+<button class="px-xl py-md bg-primary text-on-primary font-label-bold text-label-bold rounded-lg hover:shadow-lg transition-all active:scale-95">Commit All Global Settings</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

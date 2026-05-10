@@ -1,0 +1,153 @@
+<main class="product-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Inventory / <strong>Product Categories</strong></nav>
+      <h1>Product Category Management</h1>
+      <div class="summary-line">
+        <span>Total Categories: <strong>{{ metrics()?.totalCategories ?? 0 }}</strong></span>
+        <span>Active Categories: <strong>{{ metrics()?.activeCategories ?? 0 }}</strong></span>
+      </div>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">add</span>
+      Add Category
+    </button>
+  </div>
+
+  <section class="metric-grid">
+    <article><span>Total</span><strong>{{ metrics()?.totalCategories ?? 0 }}</strong></article>
+    <article><span>Active</span><strong>{{ metrics()?.activeCategories ?? 0 }}</strong></article>
+    <article><span>With Products</span><strong>{{ metrics()?.categoriesWithProducts ?? 0 }}</strong></article>
+    <article><span>Uncategorized Products</span><strong>{{ metrics()?.uncategorizedProducts ?? 0 }}</strong></article>
+  </section>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search categories..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+    <select #statusSelect (change)="applyStatusFilter(statusSelect.value)">
+      <option value="all">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Code</th>
+            <th>Parent Category</th>
+            <th class="numeric">Products</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="6" class="empty-cell">Loading product categories...</td></tr>
+          } @else if (categories().length === 0) {
+            <tr><td colspan="6" class="empty-cell">No product categories found.</td></tr>
+          } @else {
+            @for (category of categories(); track category.id) {
+              <tr>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(category) }}</span>
+                    <div>
+                      <strong>{{ category.name }}</strong>
+                      <small>{{ display(category.description) }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ category.code }}</td>
+                <td>{{ category.parent?.name || 'Root category' }}</td>
+                <td class="numeric mono">{{ category.productCount }}</td>
+                <td>
+                  <button class="status-toggle" type="button" [class.active]="category.isActive" (click)="toggleActive(category, $event)">
+                    <span></span>{{ category.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="Edit category" (click)="openEditForm(category, $event)">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="categoryForm" (ngSubmit)="saveCategory()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create category' : 'Edit category' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Product Category' : selectedCategory()?.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+      <div class="form-grid">
+        <label>Category name <input type="text" formControlName="name"></label>
+        <label>Category code <input type="text" formControlName="code"></label>
+        <label>
+          Parent category
+          <select formControlName="parentId">
+            <option [ngValue]="0">Root category</option>
+            @for (category of parentOptions(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }} ({{ category.code }})</option>
+            }
+          </select>
+        </label>
+        <label class="wide">Description <textarea formControlName="description" rows="3"></textarea></label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active category</label>
+      </div>
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Category' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

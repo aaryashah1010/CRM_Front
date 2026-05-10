@@ -1,0 +1,45 @@
+<section
+  class="col-span-12 xl:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col shadow-sm"
+>
+  <div class="px-md py-sm border-b border-outline-variant bg-surface-container-low">
+    <h3 class="font-h3 text-h3">Revenue vs Expense</h3>
+  </div>
+
+  <div class="p-lg flex-1 flex flex-col items-center justify-center gap-lg">
+    @if (loading) {
+      <div class="flex items-center text-on-surface-variant text-body-sm h-48">
+        <span class="material-symbols-outlined animate-spin mr-2" aria-hidden="true">progress_activity</span>
+        Loading...
+      </div>
+    } @else {
+      <div
+        class="donut relative w-48 h-48 rounded-full flex items-center justify-center"
+        [style.background]="donutBackground()"
+      >
+        <div class="donut-inner absolute inset-4 rounded-full bg-surface-container-lowest flex items-center justify-center">
+          <div class="text-center">
+            <p class="font-label-subtle text-label-subtle text-on-surface-variant uppercase">Net Profit</p>
+            <p class="font-h1 text-h1 text-primary">{{ netProfit() | currency:'INR':'symbol':'1.0-0' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full space-y-sm">
+        <div class="flex items-center justify-between text-body-sm">
+          <div class="flex items-center gap-xs">
+            <div class="w-3 h-3 bg-primary rounded-full"></div>
+            <span>Revenue</span>
+          </div>
+          <span class="font-data-mono text-data-mono">{{ revenueAmount() | currency:'INR':'symbol':'1.0-0' }}</span>
+        </div>
+        <div class="flex items-center justify-between text-body-sm">
+          <div class="flex items-center gap-xs">
+            <div class="w-3 h-3 bg-secondary-container rounded-full"></div>
+            <span>Expenses</span>
+          </div>
+          <span class="font-data-mono text-data-mono">{{ expenseAmount() | currency:'INR':'symbol':'1.0-0' }}</span>
+        </div>
+      </div>
+    }
+  </div>
+</section>

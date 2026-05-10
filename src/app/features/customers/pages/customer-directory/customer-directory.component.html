@@ -1,0 +1,240 @@
+<main class="customer-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>CRM / <strong>Customers</strong></nav>
+      <h1>Customer Directory</h1>
+      <p>Manage relationships, credit limits, GST details, and receivables.</p>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">person_add</span>
+      New Customer
+    </button>
+  </div>
+
+  <section class="metrics-grid" aria-label="Customer metrics">
+    <article>
+      <p>Total Customers</p>
+      <strong>{{ metrics()?.totalCustomers ?? 0 }}</strong>
+    </article>
+    <article>
+      <p>Active Customers</p>
+      <strong>{{ metrics()?.activeCustomers ?? 0 }}</strong>
+    </article>
+    <article>
+      <p>Total Outstanding</p>
+      <strong>{{ formatMoney(metrics()?.totalOutstanding ?? 0) }}</strong>
+    </article>
+    <article>
+      <p>Credit Utilization</p>
+      <strong>{{ creditUtilization() }}%</strong>
+    </article>
+  </section>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search customers..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+    <select #gstSelect (change)="applyGstFilter(gstSelect.value)">
+      <option value="all">All GST statuses</option>
+      <option value="registered">Registered</option>
+      <option value="unregistered">Unregistered</option>
+    </select>
+    <select #statusSelect (change)="applyStatusFilter(statusSelect.value)">
+      <option value="all">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <input #minCredit type="number" min="0" placeholder="Min credit">
+    <input #maxCredit type="number" min="0" placeholder="Max credit">
+    <button class="secondary-action" type="button" (click)="applyCreditFilters(minCredit.value, maxCredit.value)">
+      <span class="material-symbols-outlined">filter_list</span>
+      Apply
+    </button>
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    <div class="table-toolbar">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>Contact</th>
+            <th>GST Status</th>
+            <th class="numeric">Credit Limit</th>
+            <th class="numeric">Outstanding</th>
+            <th>Health</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="8" class="empty-cell">Loading customers...</td></tr>
+          } @else if (customers().length === 0) {
+            <tr><td colspan="8" class="empty-cell">No customers found.</td></tr>
+          } @else {
+            @for (customer of customers(); track customer.id) {
+              <tr class="clickable-row" (click)="viewProfile(customer.id)">
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(customer) }}</span>
+                    <div>
+                      <strong>{{ customer.name }}</strong>
+                      <small>{{ customer.customerCode }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span>{{ customer.email || customer.mobile || customer.phone || 'Not set' }}</span>
+                </td>
+                <td>
+                  <span class="gst-pill" [class.registered]="customer.gstNumber">{{ gstLabel(customer) }}</span>
+                </td>
+                <td class="numeric mono">{{ formatMoney(customer.creditLimit) }}</td>
+                <td class="numeric mono" [class.overdue]="customer.outstandingAmount > customer.creditLimit && customer.creditLimit > 0">
+                  {{ formatMoney(customer.outstandingAmount) }}
+                </td>
+                <td>
+                  <span class="health-pill" [class.risk]="health(customer) === 'Over Limit'">{{ health(customer) }}</span>
+                </td>
+                <td>
+                  <button class="status-toggle" type="button" [class.active]="customer.isActive" (click)="toggleActive(customer, $event)">
+                    <span></span>{{ customer.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="Edit customer" (click)="openEditForm(customer, $event)">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button type="button" title="View profile" (click)="$event.stopPropagation(); viewProfile(customer.id)">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <label>
+        Rows per page:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="insights-grid">
+    <article class="aging-card">
+      <h2>Receivables Aging Overview</h2>
+      <div class="aging-bars">
+        <span class="current" [style.height.%]="agingPercent(metrics()?.aging?.currentAmount ?? 0)"></span>
+        <span class="mid" [style.height.%]="agingPercent(metrics()?.aging?.days31To60 ?? 0)"></span>
+        <span class="late" [style.height.%]="agingPercent(metrics()?.aging?.days61To90 ?? 0)"></span>
+        <span class="risk" [style.height.%]="agingPercent(metrics()?.aging?.days90Plus ?? 0)"></span>
+      </div>
+      <div class="aging-list">
+        <span>Current {{ formatMoney(metrics()?.aging?.currentAmount ?? 0) }}</span>
+        <span>31-60 {{ formatMoney(metrics()?.aging?.days31To60 ?? 0) }}</span>
+        <span>61-90 {{ formatMoney(metrics()?.aging?.days61To90 ?? 0) }}</span>
+        <span>90+ {{ formatMoney(metrics()?.aging?.days90Plus ?? 0) }}</span>
+      </div>
+    </article>
+    <article class="exposure-card">
+      <p>Total Credit Exposure</p>
+      <strong>{{ formatMoney(metrics()?.totalCreditLimit ?? 0) }}</strong>
+      <span>{{ metrics()?.overLimitCustomers ?? 0 }} customer(s) over credit limit</span>
+    </article>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="customerForm" (ngSubmit)="saveCustomer()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create customer' : 'Edit customer' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Customer' : selectedCustomer()?.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>Customer code <input type="text" formControlName="customerCode"></label>
+        <label>Company name <input type="text" formControlName="name"></label>
+        <label>Email <input type="email" formControlName="email"></label>
+        <label>Phone <input type="tel" formControlName="phone"></label>
+        <label>Mobile <input type="tel" formControlName="mobile"></label>
+        <label>Website <input type="url" formControlName="website"></label>
+        <label>GST number <input type="text" formControlName="gstNumber"></label>
+        <label>PAN number <input type="text" formControlName="panNumber"></label>
+        <label>
+          Payment term
+          <select formControlName="paymentTermId">
+            <option [ngValue]="0">Not set</option>
+            @for (term of paymentTerms(); track term.id) {
+              <option [ngValue]="term.id">{{ term.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Credit limit <input type="number" min="0" formControlName="creditLimit"></label>
+        <label class="wide">Notes <input type="text" formControlName="notes"></label>
+        <label class="section-title wide">Billing Address</label>
+        <label>Address line 1 <input type="text" formControlName="billingAddressLine1"></label>
+        <label>Address line 2 <input type="text" formControlName="billingAddressLine2"></label>
+        <label>City <input type="text" formControlName="billingCity"></label>
+        <label>State <input type="text" formControlName="billingState"></label>
+        <label>Pincode <input type="text" formControlName="billingPincode"></label>
+        <label>Country <input type="text" formControlName="billingCountry"></label>
+        <label class="section-title wide">Shipping Address</label>
+        <label>Address line 1 <input type="text" formControlName="shippingAddressLine1"></label>
+        <label>Address line 2 <input type="text" formControlName="shippingAddressLine2"></label>
+        <label>City <input type="text" formControlName="shippingCity"></label>
+        <label>State <input type="text" formControlName="shippingState"></label>
+        <label>Pincode <input type="text" formControlName="shippingPincode"></label>
+        <label>Country <input type="text" formControlName="shippingCountry"></label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active customer</label>
+      </div>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Customer' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

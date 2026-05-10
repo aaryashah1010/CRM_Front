@@ -1,0 +1,37 @@
+<section
+  class="bg-surface-container-lowest border border-outline-variant rounded-lg shadow-sm flex flex-col overflow-hidden"
+>
+  <div class="px-md py-sm border-b border-outline-variant bg-surface-container-low">
+    <h3 class="font-h3 text-h3">Recent System Activity</h3>
+  </div>
+
+  @if (loading) {
+    <div class="p-md flex items-center text-on-surface-variant text-body-sm">
+      <span class="material-symbols-outlined animate-spin mr-2" aria-hidden="true">progress_activity</span>
+      Loading activity...
+    </div>
+  } @else if (!hasData()) {
+    <div class="p-md flex flex-col items-center text-on-surface-variant text-body-sm">
+      <span class="material-symbols-outlined text-[28px] mb-2" aria-hidden="true">timeline</span>
+      No activity recorded yet.
+    </div>
+  } @else {
+    <div class="p-md space-y-sm flex-1 custom-scrollbar overflow-y-auto">
+      @for (view of views(); track view.entry.id; let last = $last) {
+        <div class="flex gap-sm">
+          <div class="flex flex-col items-center">
+            <div class="w-2 h-2 rounded-full mt-1.5" [class]="view.dotClass" aria-hidden="true"></div>
+            @if (!last) {
+              <div class="w-px flex-1 bg-outline-variant" aria-hidden="true"></div>
+            }
+          </div>
+          <div [class.pb-sm]="!last">
+            <p class="text-body-sm font-bold">{{ view.title }}</p>
+            <p class="text-[11px] text-on-surface-variant">{{ view.description }}</p>
+            <p class="text-[10px] text-on-surface-variant/70 italic mt-0.5">{{ view.relativeTime }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

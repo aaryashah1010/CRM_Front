@@ -1,0 +1,292 @@
+<main class="user-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Admin / <strong>User Management</strong></nav>
+      <h1>User Management</h1>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">person_add</span>
+      New User
+    </button>
+  </div>
+
+  <section class="metrics-grid" aria-label="User metrics">
+    <article>
+      <div>
+        <p>Total Users</p>
+        <strong>{{ metrics()?.totalUsers ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined blue">group</span>
+    </article>
+    <article>
+      <div>
+        <p>Active Users</p>
+        <strong>{{ metrics()?.activeUsers ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined amber">bolt</span>
+    </article>
+    <article>
+      <div>
+        <p>New This Month</p>
+        <strong>{{ metrics()?.newThisMonth ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined blue-soft">person_add</span>
+    </article>
+    <article>
+      <div>
+        <p>Active Rate</p>
+        <strong>{{ activeRate() }}%</strong>
+      </div>
+      <span class="material-symbols-outlined red-soft">pie_chart</span>
+    </article>
+  </section>
+
+  <section class="table-card">
+    <div class="table-toolbar">
+      <div class="filters">
+        <div class="search-box">
+          <span class="material-symbols-outlined">search</span>
+          <input
+            #searchInput
+            type="search"
+            placeholder="Search users..."
+            (keyup.enter)="applySearch(searchInput.value)"
+          >
+        </div>
+
+        <select #roleFilter (change)="applyRoleFilter(roleFilter.value)">
+          <option value="">All roles</option>
+          @for (role of roles(); track role.id) {
+            <option [value]="role.id">{{ role.name }}</option>
+          }
+        </select>
+
+        <select #statusFilter (change)="applyStatusFilterValue(statusFilter.value)">
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+
+        <button class="secondary-action" type="button" (click)="loadInitialData()">
+          <span class="material-symbols-outlined">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <span class="range-label">Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="6" class="empty-cell">Loading users...</td></tr>
+          } @else if (users().length === 0) {
+            <tr><td colspan="6" class="empty-cell">No users found.</td></tr>
+          } @else {
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(user) }}</span>
+                    <div>
+                      <strong>{{ user.fullName }}</strong>
+                      <small>{{ user.username }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ user.email }}</td>
+                <td><span class="role-pill">{{ user.role.name }}</span></td>
+                <td>
+                  <button
+                    class="status-toggle"
+                    type="button"
+                    [class.active]="user.isActive"
+                    [disabled]="togglingUserId() === user.id"
+                    (click)="toggleActive(user)"
+                  >
+                    <span></span>
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+                <td class="mono">{{ formatDate(user.lastLoginAt) }}</td>
+                <td class="actions-cell">
+                  <button type="button" title="Edit user" (click)="openEditForm(user)">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <label>
+        Rows per page:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+
+      <div class="pager">
+        <button type="button" (click)="goToPage(1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">first_page</span>
+        </button>
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+        <button type="button" (click)="goToPage(totalPages())" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">last_page</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="insights-grid">
+    <article class="insight-primary">
+      <h2>Access Management Intelligence</h2>
+      <p>
+        {{ metrics()?.dormantUsers ?? 0 }} user account(s) have never logged in or have been dormant for more than 90 days.
+        Review access regularly to keep permissions aligned with operations.
+      </p>
+      <button type="button" (click)="applyStatusFilter('inactive')">Review inactive users</button>
+      <span class="material-symbols-outlined watermark">security</span>
+    </article>
+
+    <article class="role-card">
+      <h2>Role Distribution</h2>
+      @for (role of (metrics()?.roleDistribution ?? []); track role.roleId) {
+        <div class="role-row">
+          <div>
+            <span>{{ role.roleName }}</span>
+            <strong>{{ role.userCount }}</strong>
+          </div>
+          <div class="bar"><span [style.width.%]="rolePercent(role.userCount)"></span></div>
+        </div>
+      }
+    </article>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="userForm" (ngSubmit)="saveUser()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create user' : 'Edit user' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New System User' : selectedUser()?.fullName }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>
+          Full name
+          <input type="text" formControlName="fullName" placeholder="System Admin">
+          @if (userForm.controls.fullName.touched && userForm.controls.fullName.errors) {
+            <span class="field-error">
+              @if (userForm.controls.fullName.errors['required']) { Full name is required }
+              @else if (userForm.controls.fullName.errors['minlength']) { Must be at least 2 characters }
+            </span>
+          }
+        </label>
+
+        <label>
+          Username
+          <input type="text" formControlName="username" placeholder="system_admin">
+          @if (userForm.controls.username.touched && userForm.controls.username.errors) {
+            <span class="field-error">
+              @if (userForm.controls.username.errors['required']) { Username is required }
+              @else if (userForm.controls.username.errors['minlength']) { Must be at least 3 characters }
+              @else if (userForm.controls.username.errors['pattern']) { Only lowercase letters, numbers, dots, underscores, hyphens }
+            </span>
+          }
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email" placeholder="admin@erp.local">
+          @if (userForm.controls.email.touched && userForm.controls.email.errors) {
+            <span class="field-error">
+              @if (userForm.controls.email.errors['required']) { Email is required }
+              @else { Enter a valid email address }
+            </span>
+          }
+        </label>
+
+        <label>
+          Phone
+          <input type="tel" formControlName="phone" placeholder="+91 98765 43210">
+        </label>
+
+        <label>
+          Role
+          <select formControlName="roleId">
+            <option [ngValue]="0">Select role</option>
+            @for (role of roles(); track role.id) {
+              <option [ngValue]="role.id">{{ role.name }}</option>
+            }
+          </select>
+          @if (userForm.controls.roleId.touched && userForm.controls.roleId.errors) {
+            <span class="field-error">Please select a role</span>
+          }
+        </label>
+
+        <label>
+          {{ formMode() === 'create' ? 'Password' : 'New Password' }}
+          <input
+            type="password"
+            formControlName="password"
+            [placeholder]="formMode() === 'create' ? 'Minimum 8 characters' : 'Leave blank to keep unchanged'"
+          >
+          @if (userForm.controls.password.touched && userForm.controls.password.errors) {
+            <span class="field-error">
+              @if (userForm.controls.password.errors['required']) { Password is required }
+              @else if (userForm.controls.password.errors['minlength']) { Must be at least 8 characters }
+            </span>
+          }
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive">
+          Active user
+        </label>
+      </div>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save User' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

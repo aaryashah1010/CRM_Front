@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vendor Management | Trading ERP</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed-variant": "#364768",
+                    "surface-container-low": "#f5f3f6",
+                    "on-tertiary-fixed-variant": "#5d4217",
+                    "inverse-on-surface": "#f2f0f3",
+                    "surface-container": "#efedf0",
+                    "secondary-fixed-dim": "#bcc7dd",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-container": "#b08d5b",
+                    "surface-variant": "#e4e2e5",
+                    "outline-variant": "#c5c6cf",
+                    "secondary": "#545f72",
+                    "on-secondary-fixed": "#111c2c",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed-variant": "#3c475a",
+                    "tertiary-fixed-dim": "#e8c08a",
+                    "on-surface": "#1b1b1e",
+                    "primary": "#031635",
+                    "error": "#ba1a1a",
+                    "primary-fixed-dim": "#b6c6ef",
+                    "primary-fixed": "#d8e2ff",
+                    "on-primary": "#ffffff",
+                    "surface-container-high": "#e9e7eb",
+                    "inverse-surface": "#303033",
+                    "tertiary-fixed": "#ffddb1",
+                    "secondary-container": "#d5e0f7",
+                    "on-tertiary": "#ffffff",
+                    "tertiary": "#231400",
+                    "tertiary-container": "#3e2700",
+                    "outline": "#75777f",
+                    "on-surface-variant": "#44474e",
+                    "on-background": "#1b1b1e",
+                    "background": "#fbf8fc",
+                    "surface-container-highest": "#e4e2e5",
+                    "inverse-primary": "#b6c6ef",
+                    "surface-tint": "#4e5e81",
+                    "surface": "#fbf8fc",
+                    "secondary-fixed": "#d8e3fa",
+                    "surface-dim": "#dbd9dc",
+                    "on-primary-container": "#8293b8",
+                    "on-secondary": "#ffffff",
+                    "surface-bright": "#fbf8fc",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed": "#291800",
+                    "on-secondary-container": "#586377",
+                    "primary-container": "#1a2b4b",
+                    "error-container": "#ffdad6",
+                    "on-primary-fixed": "#081b3a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xl": "32px",
+                    "margin": "20px",
+                    "lg": "24px",
+                    "base": "4px",
+                    "md": "16px",
+                    "xs": "4px",
+                    "gutter": "12px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "h1": ["Inter"],
+                    "data-mono": ["jetbrainsMono"],
+                    "body-sm": ["Inter"],
+                    "label-bold": ["Inter"],
+                    "h2": ["Inter"],
+                    "h3": ["Inter"],
+                    "body-base": ["Inter"],
+                    "label-subtle": ["Inter"]
+            },
+            "fontSize": {
+                    "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "data-mono": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "h2": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "body-base": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "label-subtle": ["12px", {"lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .data-table-row:hover { background-color: #f5f3f6; }
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex">
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col py-md bg-primary dark:bg-primary-container docked left-0 h-full w-60 z-50 overflow-y-auto shadow-sm sidebar-scroll">
+<div class="px-md mb-xl">
+<h1 class="font-h3 text-h3 text-on-primary dark:text-on-primary-container">Global Trade</h1>
+<p class="font-label-subtle text-label-subtle text-on-primary/60">Management Portal</p>
+</div>
+<nav class="flex-1 space-y-1">
+<!-- Navigation Tabs Mapping -->
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="dashboard">dashboard</span> Dashboard
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="group">group</span> User Management
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="badge">badge</span> Employee Management
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="person">person</span> Customers
+            </a>
+<!-- ACTIVE TAB: Vendors -->
+<a class="flex items-center bg-secondary-container text-on-secondary-container font-bold rounded-lg mx-2 px-4 py-2 font-label-subtle text-label-subtle transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="store">store</span> Vendors
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="category">category</span> Product Categories
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="inventory_2">inventory_2</span> Products
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="leaderboard">leaderboard</span> Leads/CRM
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="event_repeat">event_repeat</span> Follow-Ups
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="request_quote">request_quote</span> Quotations
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="shopping_cart">shopping_cart</span> Sales Orders
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="shopping_bag">shopping_bag</span> Purchase Orders
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="receipt_long">receipt_long</span> Invoices
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="warehouse">warehouse</span> Inventory
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="bar_chart">bar_chart</span> Reports
+            </a>
+<a class="flex items-center text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 font-label-subtle text-label-subtle hover:bg-on-primary/10 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="settings">settings</span> Settings
+            </a>
+</nav>
+<div class="mt-auto border-t border-on-primary/10 pt-md">
+<a class="flex items-center text-on-primary/70 px-4 py-2 font-label-subtle text-label-subtle hover:text-on-primary transition-colors" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="support_agent">support_agent</span> Support
+            </a>
+<a class="flex items-center text-on-primary/70 px-4 py-2 font-label-subtle text-label-subtle hover:text-on-primary transition-colors" href="#">
+<span class="material-symbols-outlined mr-sm" data-icon="logout">logout</span> Logout
+            </a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-60 flex-1 flex flex-col min-h-screen">
+<!-- TopNavBar (Shared Component) -->
+<header class="flex justify-between items-center w-full px-md h-12 sticky top-0 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline z-40">
+<div class="flex items-center gap-md">
+<span class="font-h2 text-h2 font-bold text-primary dark:text-inverse-primary">Trading ERP</span>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="pl-xl pr-md py-1 text-body-sm bg-surface-container-low border border-outline-variant rounded-lg w-64 focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Global Search..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="flex items-center gap-xs px-md py-1 bg-primary text-on-primary font-label-bold text-label-bold rounded transition-colors hover:opacity-90">
+<span class="material-symbols-outlined text-[16px]" data-icon="add">add</span> Quick Action
+                </button>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" data-icon="help_outline">help_outline</span>
+</div>
+<div class="h-8 w-8 rounded-full bg-secondary-container flex items-center justify-center border border-outline-variant overflow-hidden">
+<img alt="User Profile Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAW0m4uXt16TLE2j-2iyDKZwHD1OP2WxXKbkVJaMtSajWJ8Q6Xh7hbrtLhPSV0wkKqKnSZO8QRgcNE0k-ZhgzOMd3GCckDJ8ruxY6vQA9c1nEXVRvqeOWsc1lQvWZjFTaVvlgfcPDg6zmrOoYu_AVeFUVytNqyA8oaCYvrsKlDqDkPPS8aMZvtjI4X5nEtyIuGb4TbCA3Z_60xuoJYzDhG-G4Hc_A7NZYcILm0uK4Vg9O6tkrvftadVS4Kka-0jWLBirPMH3mZ8ZW_b"/>
+</div>
+</div>
+</header>
+<!-- Content Area -->
+<div class="p-lg flex-1 overflow-y-auto">
+<!-- Page Header & Summary -->
+<div class="flex justify-between items-end mb-xl">
+<div>
+<h2 class="font-h1 text-h1 text-primary">Vendor Management</h2>
+<div class="flex gap-lg mt-sm">
+<div class="flex items-center gap-xs">
+<span class="text-on-surface-variant font-label-subtle text-label-subtle">Total Vendors:</span>
+<span class="font-label-bold text-label-bold text-primary">1,284</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="text-on-surface-variant font-label-subtle text-label-subtle">Active Partnerships:</span>
+<span class="font-label-bold text-label-bold text-primary">892</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<button class="flex items-center gap-xs px-md py-2 border border-outline text-on-surface-variant font-label-bold text-label-bold rounded hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span> Filter by Category
+                    </button>
+<button class="flex items-center gap-xs px-md py-2 border border-outline text-on-surface-variant font-label-bold text-label-bold rounded hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span> Export CSV
+                    </button>
+<button class="flex items-center gap-xs px-md py-2 bg-primary text-on-primary font-label-bold text-label-bold rounded shadow-sm hover:opacity-90 transition-all">
+<span class="material-symbols-outlined text-[18px]" data-icon="person_add">person_add</span> Add New Vendor
+                    </button>
+</div>
+</div>
+<!-- Main Data Table Container -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<table class="w-full border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="p-md text-left w-12"><input class="rounded border-outline-variant text-primary focus:ring-primary h-4 w-4" type="checkbox"/></th>
+<th class="p-md text-left font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Vendor Name</th>
+<th class="p-md text-left font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Category</th>
+<th class="p-md text-left font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Contact Person</th>
+<th class="p-md text-left font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Payment Terms</th>
+<th class="p-md text-right font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Outstanding Balance</th>
+<th class="p-md text-center font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Performance</th>
+<th class="p-md text-center font-label-bold text-label-bold text-on-surface-variant uppercase tracking-wider">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="data-table-row transition-colors h-12">
+<td class="px-md"><input class="rounded border-outline-variant text-primary focus:ring-primary h-4 w-4" type="checkbox"/></td>
+<td class="px-md py-2">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-primary-fixed flex items-center justify-center font-bold text-on-primary-fixed text-[10px]">SN</div>
+<span class="font-body-base text-body-base font-semibold text-primary">Summit Network Corp</span>
+</div>
+</td>
+<td class="px-md"><span class="px-sm py-0.5 bg-surface-container-high rounded-full font-label-subtle text-label-subtle">Electronics</span></td>
+<td class="px-md font-body-sm text-body-sm">Elena Rodriguez</td>
+<td class="px-md font-body-sm text-body-sm">Net 30</td>
+<td class="px-md text-right font-data-mono text-data-mono">$42,500.00</td>
+<td class="px-md text-center">
+<div class="flex justify-center text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+</div>
+</td>
+<td class="px-md text-center">
+<span class="px-sm py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full font-label-bold text-[10px] uppercase">Active</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="data-table-row transition-colors h-12">
+<td class="px-md"><input class="rounded border-outline-variant text-primary focus:ring-primary h-4 w-4" type="checkbox"/></td>
+<td class="px-md py-2">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-secondary-fixed flex items-center justify-center font-bold text-on-secondary-fixed text-[10px]">BV</div>
+<span class="font-body-base text-body-base font-semibold text-primary">Blue Venture Industries</span>
+</div>
+</td>
+<td class="px-md"><span class="px-sm py-0.5 bg-surface-container-high rounded-full font-label-subtle text-label-subtle">Raw Materials</span></td>
+<td class="px-md font-body-sm text-body-sm">Marcus Chen</td>
+<td class="px-md font-body-sm text-body-sm">Net 60</td>
+<td class="px-md text-right font-data-mono text-data-mono">$112,000.00</td>
+<td class="px-md text-center">
+<div class="flex justify-center text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</td>
+<td class="px-md text-center">
+<span class="px-sm py-1 bg-amber-50 text-amber-700 border border-amber-100 rounded-full font-label-bold text-[10px] uppercase">Under Review</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="data-table-row transition-colors h-12">
+<td class="px-md"><input class="rounded border-outline-variant text-primary focus:ring-primary h-4 w-4" type="checkbox"/></td>
+<td class="px-md py-2">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-tertiary-fixed flex items-center justify-center font-bold text-on-tertiary-fixed text-[10px]">PG</div>
+<span class="font-body-base text-body-base font-semibold text-primary">Pinnacle Group</span>
+</div>
+</td>
+<td class="px-md"><span class="px-sm py-0.5 bg-surface-container-high rounded-full font-label-subtle text-label-subtle">Logistics</span></td>
+<td class="px-md font-body-sm text-body-sm">Sarah Jenkins</td>
+<td class="px-md font-body-sm text-body-sm">Due on Receipt</td>
+<td class="px-md text-right font-data-mono text-data-mono">$0.00</td>
+<td class="px-md text-center">
+<div class="flex justify-center text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+</div>
+</td>
+<td class="px-md text-center">
+<span class="px-sm py-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full font-label-bold text-[10px] uppercase">Active</span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="data-table-row transition-colors h-12">
+<td class="px-md"><input class="rounded border-outline-variant text-primary focus:ring-primary h-4 w-4" type="checkbox"/></td>
+<td class="px-md py-2">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-error-container flex items-center justify-center font-bold text-on-error-container text-[10px]">OL</div>
+<span class="font-body-base text-body-base font-semibold text-primary">Oceanic Logistics</span>
+</div>
+</td>
+<td class="px-md"><span class="px-sm py-0.5 bg-surface-container-high rounded-full font-label-subtle text-label-subtle">Shipping</span></td>
+<td class="px-md font-body-sm text-body-sm">Viktor Ivanov</td>
+<td class="px-md font-body-sm text-body-sm">Net 15</td>
+<td class="px-md text-right font-data-mono text-data-mono">$2,450.00</td>
+<td class="px-md text-center">
+<div class="flex justify-center text-tertiary-fixed-dim">
+<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+</div>
+</td>
+<td class="px-md text-center">
+<span class="px-sm py-1 bg-red-50 text-red-700 border border-red-100 rounded-full font-label-bold text-[10px] uppercase">Blacklisted</span>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- Pagination -->
+<div class="flex items-center justify-between p-md bg-surface-container-low border-t border-outline-variant">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Showing 1 to 4 of 1,284 entries</span>
+<div class="flex items-center gap-xs">
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant rounded hover:bg-surface-container transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary rounded font-label-bold text-label-bold">1</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant rounded font-label-bold text-label-bold hover:bg-surface-container transition-colors">2</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant rounded font-label-bold text-label-bold hover:bg-surface-container transition-colors">3</button>
+<span class="px-xs text-on-surface-variant">...</span>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant rounded font-label-bold text-label-bold hover:bg-surface-container transition-colors">321</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant rounded hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Vendor Analytics Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg mt-xl">
+<!-- Top Vendors by Procurement Value -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md shadow-sm">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-h3 text-h3 text-primary">Top Vendors by Procurement Value</h3>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer" data-icon="more_vert">more_vert</span>
+</div>
+<div class="space-y-md">
+<div class="relative pt-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-sm font-medium">Summit Network Corp</span>
+<span class="text-data-mono font-bold">$1.2M</span>
+</div>
+<div class="overflow-hidden h-2 text-xs flex rounded bg-surface-container-high">
+<div class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary" style="width:85%"></div>
+</div>
+</div>
+<div class="relative pt-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-sm font-medium">Blue Venture Industries</span>
+<span class="text-data-mono font-bold">$980K</span>
+</div>
+<div class="overflow-hidden h-2 text-xs flex rounded bg-surface-container-high">
+<div class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary-container" style="width:70%"></div>
+</div>
+</div>
+<div class="relative pt-1">
+<div class="flex items-center justify-between mb-1">
+<span class="text-body-sm font-medium">Pinnacle Group</span>
+<span class="text-data-mono font-bold">$640K</span>
+</div>
+<div class="overflow-hidden h-2 text-xs flex rounded bg-surface-container-high">
+<div class="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-secondary" style="width:45%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Supply Chain Health Widget -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md shadow-sm">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-h3 text-h3 text-primary">Supply Chain Health</h3>
+<span class="px-sm py-1 bg-primary-fixed text-on-primary-fixed rounded font-label-bold text-[10px] uppercase">Live Update</span>
+</div>
+<div class="flex items-center gap-xl h-full pb-md">
+<div class="relative w-32 h-32">
+<!-- SVG Gauge Simulation -->
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-high" cx="64" cy="64" fill="transparent" r="54" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-primary" cx="64" cy="64" fill="transparent" r="54" stroke="currentColor" stroke-dasharray="339.292" stroke-dashoffset="67.8" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-h1 text-h1">82%</span>
+<span class="font-label-subtle text-[10px] text-on-surface-variant uppercase">Optimal</span>
+</div>
+</div>
+<div class="flex-1 space-y-sm">
+<div class="flex items-center gap-sm">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+<span class="text-body-sm">Delivery Reliability: 94%</span>
+</div>
+<div class="flex items-center gap-sm">
+<div class="w-3 h-3 rounded-full bg-secondary"></div>
+<span class="text-body-sm">Compliance Score: 78%</span>
+</div>
+<div class="flex items-center gap-sm">
+<div class="w-3 h-3 rounded-full bg-tertiary-fixed-dim"></div>
+<span class="text-body-sm">Risk Assessment: Low</span>
+</div>
+<button class="mt-md text-primary font-label-bold text-label-bold hover:underline flex items-center gap-xs">
+                                View Full Risk Report <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Visual Accents (Image Prompts) -->
+<div class="mt-xl grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="md:col-span-2 relative h-48 rounded-xl overflow-hidden border border-outline-variant group">
+<img alt="Global Logistics Warehouse" class="w-full h-full object-cover grayscale opacity-40 transition-all group-hover:grayscale-0 group-hover:opacity-100" data-alt="A wide-angle, cinematic photograph of a high-tech global trade distribution center filled with perfectly organized shelving units and automated machinery. The environment is illuminated by cool, crisp architectural lighting that emphasizes its massive scale and structural integrity. The color palette features deep navy blues and industrial grays, creating a professional and dependable enterprise atmosphere. The mood is one of quiet, efficient power and global connectivity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCTwRTAlIoUv45O1ylaA5GM0aex6z0B2bA9htsVySCAa7RpoFO59dOD4pMCSligzN3ZV_WOKPJmTWnpYZcqeZKHLwEwzPZDq8Q1UJQ_12yFJTOux2XuI14MI1felqyNnKVm9-F_mLwLdD_ge5rN-4TKu5TyhL3QUoKbUYXRV1WiGQjJ4PKIPROmCwhk97ccpwU5vp23_gJrvA1rVnFG09vKDzaNDFSTqhJuSJLWnxZCmkg8MrJVIOoI4u-pDB6QRF94XAOOZRTM61T"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent p-md flex flex-col justify-end">
+<span class="text-on-primary font-h3 text-h3">Global Trade Infrastructure</span>
+<p class="text-on-primary/70 text-body-sm">Managing over 400 transit hubs worldwide with real-time vendor sync.</p>
+</div>
+</div>
+<div class="bg-primary-container h-48 rounded-xl p-md flex flex-col justify-between text-on-primary">
+<span class="material-symbols-outlined text-[48px] opacity-20" data-icon="handshake" style="font-variation-settings: 'FILL' 1;">handshake</span>
+<div>
+<h4 class="font-h3 text-h3">Strategic Partnerships</h4>
+<p class="text-on-primary-container text-body-sm mt-xs">Optimize your vendor relationships with automated contract renewals and performance tracking.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

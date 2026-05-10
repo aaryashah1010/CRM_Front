@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface": "#1b1b1e",
+                    "inverse-on-surface": "#f2f0f3",
+                    "on-background": "#1b1b1e",
+                    "tertiary-fixed": "#ffddb1",
+                    "secondary-fixed": "#d8e3fa",
+                    "secondary-fixed-dim": "#bcc7dd",
+                    "on-secondary-fixed-variant": "#3c475a",
+                    "on-primary-fixed-variant": "#364768",
+                    "tertiary-fixed-dim": "#e8c08a",
+                    "on-surface-variant": "#44474e",
+                    "on-error": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "surface-container-low": "#f5f3f6",
+                    "secondary": "#545f72",
+                    "error": "#ba1a1a",
+                    "on-tertiary-container": "#b08d5b",
+                    "background": "#fbf8fc",
+                    "on-tertiary-fixed": "#291800",
+                    "primary": "#031635",
+                    "on-error-container": "#93000a",
+                    "tertiary": "#231400",
+                    "on-tertiary-fixed-variant": "#5d4217",
+                    "surface": "#fbf8fc",
+                    "on-primary-fixed": "#081b3a",
+                    "tertiary-container": "#3e2700",
+                    "secondary-container": "#d5e0f7",
+                    "surface-variant": "#e4e2e5",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed": "#d8e2ff",
+                    "on-secondary-fixed": "#111c2c",
+                    "primary-container": "#1a2b4b",
+                    "outline": "#75777f",
+                    "surface-dim": "#dbd9dc",
+                    "inverse-surface": "#303033",
+                    "on-secondary-container": "#586377",
+                    "error-container": "#ffdad6",
+                    "on-primary": "#ffffff",
+                    "on-primary-container": "#8293b8",
+                    "primary-fixed-dim": "#b6c6ef",
+                    "outline-variant": "#c5c6cf",
+                    "surface-tint": "#4e5e81",
+                    "surface-container-high": "#e9e7eb",
+                    "inverse-primary": "#b6c6ef",
+                    "surface-container-highest": "#e4e2e5",
+                    "surface-container": "#efedf0",
+                    "surface-bright": "#fbf8fc"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "lg": "24px",
+                    "xl": "32px",
+                    "md": "16px",
+                    "gutter": "12px",
+                    "base": "4px",
+                    "sm": "8px",
+                    "margin": "20px"
+            },
+            "fontFamily": {
+                    "label-bold": ["Inter"],
+                    "body-base": ["Inter"],
+                    "label-subtle": ["Inter"],
+                    "h3": ["Inter"],
+                    "data-mono": ["JetBrains Mono"],
+                    "h2": ["Inter"],
+                    "h1": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "body-base": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "label-subtle": ["12px", {"lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "data-mono": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "h2": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c5c6cf; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface font-body-base text-on-surface">
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col py-md bg-primary dark:bg-primary-container docked left-0 h-full w-60 z-50 overflow-y-auto shadow-sm">
+<div class="px-md mb-xl">
+<h1 class="font-h3 text-h3 text-on-primary dark:text-on-primary-container">Global Trade</h1>
+<p class="font-label-subtle text-label-subtle text-on-primary/60">Management Portal</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center space-x-3 bg-secondary-container text-on-secondary-container font-bold rounded-lg mx-2 px-4 py-2 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>User Management</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">badge</span>
+<span>Employee Management</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Customers</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">store</span>
+<span>Vendors</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Products</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span>Sales Orders</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">warehouse</span>
+<span>Inventory</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Reports</span>
+</a>
+</nav>
+<div class="mt-auto px-md space-y-1">
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">support_agent</span>
+<span>Support</span>
+</a>
+<a class="flex items-center space-x-3 text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-60 min-h-screen">
+<!-- Top Navbar -->
+<header class="flex justify-between items-center w-full px-lg h-12 sticky top-0 bg-surface border-b border-outline-variant z-40">
+<div class="flex items-center space-x-md">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">menu</span>
+<span class="font-h2 text-h2 font-bold text-primary">Trading ERP</span>
+</div>
+<div class="flex items-center space-x-md">
+<div class="relative">
+<span class="material-symbols-outlined text-on-surface-variant absolute left-2 top-1/2 -translate-y-1/2">search</span>
+<input class="bg-surface-container-low border-none rounded-lg pl-9 pr-4 py-1 text-body-sm w-64 focus:ring-1 focus:ring-primary" placeholder="Search resources..." type="text"/>
+</div>
+<div class="flex items-center space-x-sm">
+<button class="material-symbols-outlined text-on-surface-variant p-2 hover:bg-surface-container-high rounded-full transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant p-2 hover:bg-surface-container-high rounded-full transition-colors">help_outline</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User Profile Avatar" data-alt="A professional headshot avatar for a system administrator, presented as a clean 2D vector illustration with a friendly expression. The character has short styled hair, wearing a navy blue corporate blazer over a white shirt. The background is a soft, solid light grey color, maintaining a high-contrast corporate aesthetic suitable for an enterprise dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIPGt7aohwdKdzpKvvVrP66rbhpBXqMp0EO8CHgct60fpKlF666tpfrdB71eIgI2MGwypBtEG969EBZ6Bj_9kkpWsAA-LUdfk7v6fiXJZhx4zyLZx0imy2hNmtKnbjIgwDXSEx-ZLIY2BGPv8lDwMUkJAFCGltU73mYkiGgb5btieW7HB2Iy9KboTOmJoKJuAkixD_dxivvce4vZx7Wz8y6lfmNzl1hAET6ddiacMopw0eF38FvHtbhLshGIftrsmEGVJ7vieL7R8I"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Employee Profile Header -->
+<div class="p-lg bg-surface-container-lowest border-b border-outline-variant">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-md">
+<div class="flex items-center space-x-lg">
+<div class="relative group">
+<img alt="Employee Portrait" class="w-24 h-24 rounded-xl object-cover border-4 border-surface shadow-sm" data-alt="Close-up portrait of a professional male employee in his early 30s with a confident smile. He has dark brown hair and wears stylish glasses. The background is a subtle blurred office environment with modern lighting. The visual style is crisp and professional, using a clean corporate photography aesthetic with high-density lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6CyJ_ZmtURnAQNKSF1NPw5EO0fWqqdY54JkHn7WNOUrqy4cob-fKcw4tdtzczhrpdUHQuI0fmMCLnEEJcKIVkgcANK-Nyj69qhN_VmUMRynsHDlqmKyYTRAhtKDHQO05CQn1tIbsQH7i9rk-BGlccXRMI_t3jLyMvz__KqYW-QMevL8Hcc9LQWN6Z88IkpSE8NiIuXNVKblZmSz5LfJRFXM1sXnHM2XTilcidXh8Ko_jVJ1TCQkH7imPuAj2KKgAld6yp5XCwP-S0"/>
+<div class="absolute bottom-0 right-0 w-6 h-6 bg-green-500 border-2 border-surface rounded-full" title="Active"></div>
+</div>
+<div>
+<div class="flex items-center space-x-sm">
+<h2 class="font-h1 text-h1 text-primary">Alexander Sterling</h2>
+<span class="px-sm py-xs bg-secondary-container text-on-secondary-container text-label-subtle rounded-full uppercase tracking-wider font-bold">Emp-7821</span>
+</div>
+<p class="font-h3 text-h3 text-on-surface-variant mt-1">Senior Logistics Coordinator</p>
+<div class="flex items-center space-x-md mt-sm text-body-sm text-on-surface-variant/80">
+<span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px]">location_on</span> Amsterdam, NL</span>
+<span class="flex items-center gap-xs"><span class="material-symbols-outlined text-[18px]">mail</span> a.sterling@globaltrade.erp</span>
+</div>
+</div>
+</div>
+<div class="flex space-x-sm">
+<button class="px-md py-sm bg-primary text-on-primary font-label-bold flex items-center gap-sm rounded hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[20px]">edit</span> Edit Profile
+                    </button>
+<button class="px-md py-sm border border-error text-error font-label-bold flex items-center gap-sm rounded hover:bg-error/5 transition-colors">
+<span class="material-symbols-outlined text-[20px]">person_off</span> Terminate
+                    </button>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<div class="px-lg bg-surface-container-lowest border-b border-outline-variant sticky top-12 z-30">
+<div class="max-w-7xl mx-auto flex space-x-lg">
+<button class="py-md text-primary font-bold border-b-2 border-primary font-label-subtle transition-colors">Personal Details</button>
+<button class="py-md text-on-surface-variant hover:text-primary font-label-subtle transition-colors">Professional</button>
+<button class="py-md text-on-surface-variant hover:text-primary font-label-subtle transition-colors">Bank Details</button>
+<button class="py-md text-on-surface-variant hover:text-primary font-label-subtle transition-colors">Documents</button>
+<button class="py-md text-on-surface-variant hover:text-primary font-label-subtle transition-colors">History</button>
+</div>
+</div>
+<!-- Content Area: Bento Grid Layout -->
+<div class="p-lg max-w-7xl mx-auto">
+<div class="grid grid-cols-12 gap-lg">
+<!-- Left Column: Personal & Contact -->
+<div class="col-span-12 lg:col-span-8 space-y-lg">
+<!-- General Information Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-lg shadow-sm">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-h3 text-h3 text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined">person_outline</span> General Information
+                            </h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+<div class="space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Full Name</p>
+<p class="font-body-base text-on-surface font-medium">Alexander Marcus Sterling</p>
+</div>
+<div class="space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Date of Birth</p>
+<p class="font-body-base text-on-surface font-medium">October 14, 1992</p>
+</div>
+<div class="space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Gender</p>
+<p class="font-body-base text-on-surface font-medium">Male</p>
+</div>
+<div class="space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Nationality</p>
+<p class="font-body-base text-on-surface font-medium">Dutch</p>
+</div>
+</div>
+</div>
+<!-- Contact & Address Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-lg shadow-sm">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-h3 text-h3 text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined">alternate_email</span> Contact &amp; Location
+                            </h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+<div class="space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Primary Email</p>
+<p class="font-body-base text-on-surface font-medium">a.sterling@globaltrade.erp</p>
+</div>
+<div class="space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Work Phone</p>
+<p class="font-body-base text-on-surface font-medium">+31 20 555 0192</p>
+</div>
+<div class="col-span-full space-y-sm">
+<p class="text-label-subtle text-on-surface-variant uppercase tracking-wide">Residential Address</p>
+<div class="p-md bg-surface-container-low rounded border border-outline-variant/50">
+<p class="font-body-base text-on-surface">Prinsengracht 263-267, 1016 GV Amsterdam, Netherlands</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Map Integration -->
+<div class="h-48 rounded overflow-hidden border border-outline-variant">
+<img alt="Map View" class="w-full h-full object-cover" data-location="Amsterdam" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpQmAx-7Ydh6nIlHH1mmyrAi-hmYuWhA79m1Zp31OwJta9ZFE1UQxEz4b2PrATvBCYMBDMtAK8D1pnRCAIfMki5e22-HdjC8T4M1mlDnRT-Mqdxy_hLKTSuIHDjcHziqX05vhZZ1MNbnWfqlBbYCASdhCyh15t20EeV1AGfJrPobB_hUCqXWrkgsQn_8WrKCZw46yGVoFLnVzRIN0sGbhp4TumAb42YQejfYKwWHlbn45Mgo_kbkmWb-boQOEz4pjwi4l5nphnUhqc"/>
+</div>
+</div>
+<!-- Right Column: Quick Stats & Hierarchy -->
+<div class="col-span-12 lg:col-span-4 space-y-lg">
+<!-- Professional Status Widget -->
+<div class="bg-primary dark:bg-primary-container text-on-primary p-lg rounded shadow-sm">
+<h3 class="font-label-bold text-on-primary/60 uppercase mb-md">Current Assignment</h3>
+<div class="flex items-start space-x-md">
+<div class="p-sm bg-on-primary/10 rounded">
+<span class="material-symbols-outlined text-[32px]">apartment</span>
+</div>
+<div>
+<p class="font-h3">Global Logistics Div.</p>
+<p class="text-body-sm text-on-primary/70">Joined Feb 12, 2021 (3.2 Years)</p>
+</div>
+</div>
+<div class="mt-xl pt-xl border-t border-on-primary/10">
+<p class="text-label-subtle text-on-primary/60 uppercase mb-sm">Reporting To</p>
+<div class="flex items-center space-x-sm">
+<img alt="Manager" class="w-8 h-8 rounded-full border border-on-primary/20" data-alt="Corporate headshot of a middle-aged female manager with professional attire and a warm smile. She represents senior leadership with grey-flecked hair and elegant glasses. The image is rendered in a modern vector style with a palette of deep navy and soft lavender backgrounds." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsW7NFGaksIVfelLLDAUsLgK4wkKeY66QjthVpBER7nQ3y1eN5fQgDFbkfrvlwYlsIwlkMY0-RI_xbFMooll5hjqZlo6DO5R6wu80tdMqg7iyfCks246ryLRNDHwH5FmBfNRK9NmS8Dx__iH6Lw52HChDZX2a_89043JEbtJIJwWVhnTPACcxqBVSRF1wKVFCzD2m-fTZKU21eFsuBzZ-_R2331sEt4OzHOWBmYnH0WnYLV5WgOsdyOrALJTSEbVVCqS4KNDS06nyB"/>
+<div>
+<p class="font-label-bold">Elena Rodriguez</p>
+<p class="text-xs text-on-primary/70">VP of Operations</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Documents Quick Access -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-lg shadow-sm">
+<h3 class="font-h3 text-h3 text-primary mb-md">Key Documents</h3>
+<div class="space-y-sm">
+<div class="flex items-center justify-between p-sm hover:bg-surface-container rounded border border-transparent hover:border-outline-variant transition-all cursor-pointer">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">description</span>
+<span class="text-body-sm font-medium">Employment_Contract.pdf</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">download</span>
+</div>
+<div class="flex items-center justify-between p-sm hover:bg-surface-container rounded border border-transparent hover:border-outline-variant transition-all cursor-pointer">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">verified_user</span>
+<span class="text-body-sm font-medium">Visa_Grant_Letter.pdf</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">download</span>
+</div>
+<div class="flex items-center justify-between p-sm hover:bg-surface-container rounded border border-transparent hover:border-outline-variant transition-all cursor-pointer">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant">account_balance</span>
+<span class="text-body-sm font-medium">Bank_Mandate.docx</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">download</span>
+</div>
+</div>
+<button class="w-full mt-md py-xs text-primary font-label-bold text-center hover:underline">View All Documents</button>
+</div>
+<!-- Performance Scorecard -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded p-lg shadow-sm">
+<h3 class="font-h3 text-h3 text-primary mb-md">Performance Pulse</h3>
+<div class="flex items-center justify-between">
+<div class="text-center">
+<p class="text-h1 font-bold text-primary">4.8</p>
+<p class="text-xs text-on-surface-variant">Last Review</p>
+</div>
+<div class="w-24 h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[96%]"></div>
+</div>
+<div class="text-right">
+<p class="font-label-bold text-green-600">EXCEEDING</p>
+<p class="text-xs text-on-surface-variant">Expectations</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Full Width: Bank Details Table-style Layout -->
+<div class="col-span-12">
+<div class="bg-surface-container-lowest border border-outline-variant rounded shadow-sm overflow-hidden">
+<div class="p-lg border-b border-outline-variant">
+<h3 class="font-h3 text-h3 text-primary">Financial &amp; Bank Details</h3>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-lg py-sm text-label-subtle text-on-surface-variant font-bold uppercase">Account Type</th>
+<th class="px-lg py-sm text-label-subtle text-on-surface-variant font-bold uppercase">Bank Name</th>
+<th class="px-lg py-sm text-label-subtle text-on-surface-variant font-bold uppercase">Account Number</th>
+<th class="px-lg py-sm text-label-subtle text-on-surface-variant font-bold uppercase">SWIFT/BIC</th>
+<th class="px-lg py-sm text-label-subtle text-on-surface-variant font-bold uppercase text-right">Primary</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-outline-variant/30 hover:bg-surface-container-low/50 transition-colors">
+<td class="px-lg py-md font-body-base">Salary Account</td>
+<td class="px-lg py-md font-body-base">ING Bank N.V.</td>
+<td class="px-lg py-md font-data-mono">NL89 INGB 0001 2345 67</td>
+<td class="px-lg py-md font-data-mono uppercase">INGBNL2A</td>
+<td class="px-lg py-md text-right">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</td>
+</tr>
+<tr class="border-b border-outline-variant/30 hover:bg-surface-container-low/50 transition-colors">
+<td class="px-lg py-md font-body-base">Reimbursement Card</td>
+<td class="px-lg py-md font-body-base">Revolut Business</td>
+<td class="px-lg py-md font-data-mono">GB29 REVO 0400 1102 99</td>
+<td class="px-lg py-md font-data-mono uppercase">REVOUK2L</td>
+<td class="px-lg py-md text-right">
+<span class="material-symbols-outlined text-outline-variant">radio_button_unchecked</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Contextual FAB - Suppression Logic: Shown only for adding quick notes or tasks -->
+<button class="fixed bottom-xl right-xl w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-50">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">add_notes</span>
+</button>
+</body></html>

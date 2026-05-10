@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Reporting &amp; Analytics | Trading ERP</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary": "#ffffff",
+                        "primary-fixed": "#d8e2ff",
+                        "primary": "#031635",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed": "#291800",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#303033",
+                        "secondary-fixed": "#d8e3fa",
+                        "outline-variant": "#c5c6cf",
+                        "inverse-on-surface": "#f2f0f3",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#1a2b4b",
+                        "on-primary": "#ffffff",
+                        "surface": "#fbf8fc",
+                        "on-secondary-fixed": "#111c2c",
+                        "secondary-container": "#d5e0f7",
+                        "surface-dim": "#dbd9dc",
+                        "secondary": "#545f72",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#231400",
+                        "background": "#fbf8fc",
+                        "primary-fixed-dim": "#b6c6ef",
+                        "on-primary-container": "#8293b8",
+                        "surface-container-highest": "#e4e2e5",
+                        "on-error-container": "#93000a",
+                        "surface-variant": "#e4e2e5",
+                        "tertiary-fixed": "#ffddb1",
+                        "surface-container-high": "#e9e7eb",
+                        "on-surface-variant": "#44474e",
+                        "error": "#ba1a1a",
+                        "surface-tint": "#4e5e81",
+                        "outline": "#75777f",
+                        "on-tertiary-container": "#b08d5b",
+                        "tertiary-container": "#3e2700",
+                        "surface-container": "#efedf0",
+                        "on-primary-fixed-variant": "#364768",
+                        "tertiary-fixed-dim": "#e8c08a",
+                        "on-background": "#1b1b1e",
+                        "on-primary-fixed": "#081b3a",
+                        "on-tertiary-fixed-variant": "#5d4217",
+                        "on-surface": "#1b1b1e",
+                        "surface-container-low": "#f5f3f6",
+                        "inverse-primary": "#b6c6ef",
+                        "surface-bright": "#fbf8fc",
+                        "on-secondary-container": "#586377",
+                        "secondary-fixed-dim": "#bcc7dd",
+                        "on-secondary-fixed-variant": "#3c475a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "gutter": "12px",
+                        "sm": "8px",
+                        "margin": "20px",
+                        "xl": "32px"
+                    },
+                    "fontSize": {
+                        "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "label-subtle": ["12px", {"lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500"}],
+                        "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                        "body-base": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                        "h2": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "data-mono": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}],
+                        "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface flex min-h-screen">
+<!-- SideNavBar (Authority: JSON) -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col py-md bg-primary dark:bg-primary-container docked left-0 h-full w-60 z-50 overflow-y-auto shadow-sm">
+<div class="px-md mb-xl">
+<h1 class="font-h3 text-h3 text-on-primary dark:text-on-primary-container">Global Trade</h1>
+<p class="font-label-subtle text-label-subtle text-on-primary/60">Management Portal</p>
+</div>
+<nav class="flex-grow space-y-1">
+<div class="px-4 py-2 text-on-primary/50 font-label-bold uppercase tracking-wider text-[10px]">Main Menu</div>
+<!-- Mapping Active State: "Reports" because this is a Reporting Dashboard -->
+<a class="flex items-center px-4 py-2 text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">dashboard</span> Dashboard
+            </a>
+<a class="flex items-center px-4 py-2 text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">group</span> User Management
+            </a>
+<a class="flex items-center px-4 py-2 text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">inventory_2</span> Products
+            </a>
+<!-- Active State -->
+<a class="flex items-center bg-secondary-container text-on-secondary-container font-bold rounded-lg mx-2 px-4 py-2 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">bar_chart</span> Reports
+            </a>
+<a class="flex items-center px-4 py-2 text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">settings</span> Settings
+            </a>
+</nav>
+<div class="mt-auto px-2 space-y-1 border-t border-on-primary/10 pt-md">
+<a class="flex items-center px-4 py-2 text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">support_agent</span> Support
+            </a>
+<a class="flex items-center px-4 py-2 text-on-primary/70 hover:text-on-primary hover:bg-on-primary/10 transition-all duration-150 scale-95 active:scale-90 font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined mr-3">logout</span> Logout
+            </a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-60 flex-1 flex flex-col min-h-screen">
+<!-- TopNavBar (Authority: JSON) -->
+<header class="flex justify-between items-center w-full px-md h-12 sticky top-0 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline z-40">
+<div class="flex items-center gap-md">
+<span class="font-h2 text-h2 font-bold text-primary dark:text-inverse-primary">Trading ERP</span>
+<div class="relative flex items-center bg-surface-container-low rounded px-2 h-8 w-64">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-full" placeholder="Search reports..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-lg">
+<button class="bg-primary text-on-primary px-3 py-1 rounded text-label-subtle hover:bg-primary-container transition-colors">Quick Action</button>
+<div class="flex items-center gap-md text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-container-high p-1 rounded">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-container-high p-1 rounded">help_outline</span>
+</div>
+<div class="h-8 w-8 rounded-full bg-primary-fixed flex items-center justify-center border border-outline-variant">
+<span class="material-symbols-outlined text-primary">person</span>
+</div>
+</div>
+</header>
+<!-- Reporting Workspace -->
+<div class="p-lg space-y-lg">
+<!-- Filters Bar (Sticky) -->
+<section class="sticky top-12 z-30 bg-surface-container-lowest border border-outline-variant p-md rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-md">
+<div class="flex items-center gap-lg">
+<div class="flex flex-col">
+<label class="font-label-bold text-on-surface-variant mb-xs">Date Range</label>
+<select class="h-8 text-body-sm border-outline rounded px-2 bg-surface-bright focus:border-primary focus:ring-1 focus:ring-primary/20">
+<option>Last 30 Days</option>
+<option>This Quarter</option>
+<option>Fiscal Year 2023-24</option>
+<option>Custom Range</option>
+</select>
+</div>
+<div class="flex flex-col">
+<label class="font-label-bold text-on-surface-variant mb-xs">Department</label>
+<select class="h-8 text-body-sm border-outline rounded px-2 bg-surface-bright focus:border-primary focus:ring-1 focus:ring-primary/20">
+<option>All Departments</option>
+<option>Sales &amp; Marketing</option>
+<option>Logistics</option>
+<option>Procurement</option>
+</select>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<button class="flex items-center gap-1 border border-outline text-on-surface px-3 py-1.5 rounded hover:bg-surface-container transition-colors text-label-subtle">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span> PDF
+                    </button>
+<button class="flex items-center gap-1 border border-outline text-on-surface px-3 py-1.5 rounded hover:bg-surface-container transition-colors text-label-subtle">
+<span class="material-symbols-outlined text-[18px]">table_chart</span> Excel
+                    </button>
+<button class="flex items-center gap-1 border border-outline text-on-surface px-3 py-1.5 rounded hover:bg-surface-container transition-colors text-label-subtle">
+<span class="material-symbols-outlined text-[18px]">csv</span> CSV
+                    </button>
+</div>
+</section>
+<!-- Bento Grid - Section 1: Financial Analytics -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- Revenue Card -->
+<div class="col-span-12 md:col-span-8 bg-white border border-outline-variant rounded-xl p-lg flex flex-col h-80">
+<div class="flex justify-between items-start mb-lg">
+<div>
+<h2 class="font-h3 text-h3 text-primary">Financial Analytics</h2>
+<p class="font-body-sm text-on-surface-variant">Revenue vs Expense (Quarterly Trend)</p>
+</div>
+<span class="material-symbols-outlined text-outline">more_vert</span>
+</div>
+<!-- Chart Placeholder Visual -->
+<div class="flex-grow flex items-end gap-3 px-md">
+<div class="w-full bg-secondary-container/30 h-32 rounded-t flex flex-col justify-end">
+<div class="bg-primary w-full h-24 rounded-t-sm opacity-90"></div>
+<div class="bg-on-tertiary-container w-full h-12 rounded-t-sm"></div>
+</div>
+<div class="w-full bg-secondary-container/30 h-48 rounded-t flex flex-col justify-end">
+<div class="bg-primary w-full h-40 rounded-t-sm opacity-90"></div>
+<div class="bg-on-tertiary-container w-full h-20 rounded-t-sm"></div>
+</div>
+<div class="w-full bg-secondary-container/30 h-64 rounded-t flex flex-col justify-end">
+<div class="bg-primary w-full h-56 rounded-t-sm opacity-90"></div>
+<div class="bg-on-tertiary-container w-full h-24 rounded-t-sm"></div>
+</div>
+<div class="w-full bg-secondary-container/30 h-40 rounded-t flex flex-col justify-end">
+<div class="bg-primary w-full h-28 rounded-t-sm opacity-90"></div>
+<div class="bg-on-tertiary-container w-full h-16 rounded-t-sm"></div>
+</div>
+</div>
+<div class="mt-md flex justify-center gap-lg">
+<div class="flex items-center gap-2 text-label-subtle"><span class="w-3 h-3 bg-primary rounded-full"></span> Revenue</div>
+<div class="flex items-center gap-2 text-label-subtle"><span class="w-3 h-3 bg-on-tertiary-container rounded-full"></span> Expense</div>
+</div>
+</div>
+<!-- Margin Summary -->
+<div class="col-span-12 md:col-span-4 space-y-lg">
+<div class="bg-primary text-on-primary rounded-xl p-lg shadow-sm border border-primary">
+<p class="font-label-subtle opacity-70">Gross Profit Margin</p>
+<h3 class="font-h1 text-h1 mt-1">32.4%</h3>
+<div class="mt-md h-1.5 w-full bg-white/20 rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed w-[32.4%]"></div>
+</div>
+<p class="font-body-sm mt-3 flex items-center text-secondary-fixed">
+<span class="material-symbols-outlined text-sm mr-1">trending_up</span> 4.2% from last month
+                        </p>
+</div>
+<div class="bg-white border border-outline-variant rounded-xl p-lg shadow-sm">
+<p class="font-label-subtle text-on-surface-variant">Total Net Profit</p>
+<h3 class="font-h2 text-h2 text-primary mt-1">$1,240,500.00</h3>
+<p class="font-data-mono text-xs mt-2 text-on-surface-variant">Last closed: 31-Oct-2023</p>
+</div>
+</div>
+</div>
+<!-- Section 2: Sales & Regions -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- Sales by Region -->
+<div class="col-span-12 lg:col-span-5 bg-white border border-outline-variant rounded-xl p-lg overflow-hidden flex flex-col">
+<h2 class="font-h3 text-h3 text-primary mb-lg">Sales by Region</h2>
+<div class="relative flex-grow flex items-center justify-center">
+<div class="relative h-48 w-48 rounded-full border-[12px] border-primary-container flex items-center justify-center">
+<div class="absolute top-0 right-0 h-48 w-48 rounded-full border-[12px] border-secondary border-t-transparent border-l-transparent border-r-transparent transform rotate-45"></div>
+<div class="text-center">
+<span class="font-h1 text-h1 text-primary">74k</span>
+<p class="font-label-subtle text-on-surface-variant">Total Units</p>
+</div>
+</div>
+</div>
+<div class="mt-lg space-y-md">
+<div class="flex items-center justify-between font-body-sm">
+<span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary"></span> North America</span>
+<span class="font-data-mono">45%</span>
+</div>
+<div class="flex items-center justify-between font-body-sm">
+<span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-secondary"></span> Europe</span>
+<span class="font-data-mono">28%</span>
+</div>
+<div class="flex items-center justify-between font-body-sm">
+<span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary-container"></span> APAC</span>
+<span class="font-data-mono">27%</span>
+</div>
+</div>
+</div>
+<!-- Top Performing Products Table -->
+<div class="col-span-12 lg:col-span-7 bg-white border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="p-lg border-b border-outline-variant flex justify-between items-center">
+<h2 class="font-h3 text-h3 text-primary">Top Performing Products</h2>
+<button class="text-primary font-label-bold text-xs hover:underline uppercase">View Full List</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low font-label-bold text-on-surface-variant border-b border-outline-variant">
+<tr>
+<th class="px-lg py-3">Product Name</th>
+<th class="px-lg py-3 text-right">Units Sold</th>
+<th class="px-lg py-3 text-right">Revenue</th>
+<th class="px-lg py-3">Stock Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-3 font-medium">Enterprise Processor X10</td>
+<td class="px-lg py-3 text-right font-data-mono">14,200</td>
+<td class="px-lg py-3 text-right font-data-mono">$710,000</td>
+<td class="px-lg py-3"><span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold">IN STOCK</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-3 font-medium">Memory Module 32GB</td>
+<td class="px-lg py-3 text-right font-data-mono">11,050</td>
+<td class="px-lg py-3 text-right font-data-mono">$442,000</td>
+<td class="px-lg py-3"><span class="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 text-[10px] font-bold">LOW STOCK</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-3 font-medium">Graphics Card RTX-9000</td>
+<td class="px-lg py-3 text-right font-data-mono">8,400</td>
+<td class="px-lg py-3 text-right font-data-mono">$1,260,000</td>
+<td class="px-lg py-3"><span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold">IN STOCK</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-3 font-medium">Storage Array S3-PRO</td>
+<td class="px-lg py-3 text-right font-data-mono">6,200</td>
+<td class="px-lg py-3 text-right font-data-mono">$310,000</td>
+<td class="px-lg py-3"><span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold">OUT OF STOCK</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-lg py-3 font-medium">Networking Switch 48P</td>
+<td class="px-lg py-3 text-right font-data-mono">4,150</td>
+<td class="px-lg py-3 text-right font-data-mono">$207,500</td>
+<td class="px-lg py-3"><span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold">IN STOCK</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Section 3: GST/Tax & Inventory -->
+<div class="grid grid-cols-12 gap-lg">
+<!-- Tax Liability Summary -->
+<div class="col-span-12 md:col-span-6 bg-white border border-outline-variant rounded-xl p-lg flex flex-col">
+<h2 class="font-h3 text-h3 text-primary mb-lg">GST/Tax Reporting</h2>
+<div class="grid grid-cols-2 gap-md flex-grow">
+<div class="p-md bg-surface-container rounded-lg border border-outline-variant/30">
+<p class="font-label-subtle text-on-surface-variant uppercase tracking-tight">Input Tax Credit</p>
+<h4 class="font-h2 text-h2 text-green-700 mt-2">$84,230.15</h4>
+</div>
+<div class="p-md bg-surface-container rounded-lg border border-outline-variant/30">
+<p class="font-label-subtle text-on-surface-variant uppercase tracking-tight">Output Liability</p>
+<h4 class="font-h2 text-h2 text-error mt-2">$112,400.00</h4>
+</div>
+</div>
+<div class="mt-lg p-md border border-primary/20 bg-primary/5 rounded-lg flex items-center justify-between">
+<div>
+<p class="font-label-bold text-primary">Net Tax Payable</p>
+<p class="font-body-sm text-on-surface-variant">Due on 20-Nov-2023</p>
+</div>
+<p class="font-h2 text-h2 text-primary">$28,169.85</p>
+</div>
+</div>
+<!-- Inventory Analytics -->
+<div class="col-span-12 md:col-span-6 bg-white border border-outline-variant rounded-xl p-lg">
+<h2 class="font-h3 text-h3 text-primary mb-lg">Inventory Analytics</h2>
+<div class="space-y-lg">
+<div class="flex items-center gap-lg">
+<div class="h-16 w-16 rounded-lg bg-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-3xl">warehouse</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-center mb-1">
+<p class="font-body-base font-semibold">Stock Valuation</p>
+<p class="font-data-mono font-bold">$4.2M</p>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[75%]"></div>
+</div>
+<p class="font-label-subtle text-on-surface-variant mt-2">75% of total asset value held in stock</p>
+</div>
+</div>
+<div class="flex items-center gap-lg">
+<div class="h-16 w-16 rounded-lg bg-on-tertiary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary-container text-3xl">sync_alt</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-center mb-1">
+<p class="font-body-base font-semibold">Turnover Rate</p>
+<p class="font-data-mono font-bold">12.4x</p>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[62%]"></div>
+</div>
+<p class="font-label-subtle text-on-surface-variant mt-2">Target rate: 15.0x per annum</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Image Banner - Aesthetic Asset -->
+<section class="relative w-full h-48 rounded-xl overflow-hidden">
+<img class="absolute inset-0 w-full h-full object-cover grayscale opacity-20" data-alt="A professional wide-shot of a high-tech corporate operations center with large monitors displaying complex global trading data and financial heatmaps. The environment is sleek and modern with cool blue atmospheric lighting, clean architectural lines, and a sense of precision and advanced analytics. The overall aesthetic is authoritative, data-driven, and minimalist, echoing the Trading ERP's dependable brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0Q8QPXYG8UMvg6kw-lsHhfMLUDcu0ykJv7pHi9gdZtWfxMshRztVRggn-tKL8cp9PuIx9_5molzdXCN77tx1rXOq-9S6DYTVNLCdjwoSKr_FubpjqlHuxMh7NxNgGqSSQ65xHqGizGIXRalTO5YNjwmDKIsqEp5wi2CIfF8AAJXofaVmuuGDs57Ym2LiVcj1Birhd0Qg4QqP9axik6NJp52_x2GnC_cXS02iUymHYSPBFOUn7RrrRDcg9kqTvSMov59nz_RU0XVYB"/>
+<div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/80 to-transparent flex flex-col justify-center px-xl">
+<h2 class="font-h1 text-h1 text-white">Advanced Insights Engine</h2>
+<p class="font-body-base text-white/70 max-w-md mt-2">Automated forecasting models are processing your Q4 data. Expected accuracy rating: 94.2%.</p>
+</div>
+</section>
+</div>
+</main>
+</body></html>

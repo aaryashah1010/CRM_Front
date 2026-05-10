@@ -1,0 +1,26 @@
+<article [class]="cardClass + ' p-md rounded-lg shadow-sm'">
+  <div class="flex justify-between items-start mb-1">
+    <p [class]="labelClass + ' font-label-subtle text-label-subtle uppercase'">{{ label }}</p>
+    <span
+      class="material-symbols-outlined text-[18px]"
+      [class]="iconClass"
+      [ngStyle]="iconStyle"
+      aria-hidden="true"
+    >
+      {{ icon }}
+    </span>
+  </div>
+
+  @if (loading) {
+    <p class="font-h2 text-h2 font-bold opacity-50" aria-hidden="true">--</p>
+  } @else {
+    <p class="font-h2 text-h2 font-bold" [class]="valueClass">{{ value }}</p>
+  }
+
+  @if (caption) {
+    <div class="flex items-center gap-1 mt-1 text-[11px] font-bold" [class]="trendClass">
+      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">{{ trendIconValue }}</span>
+      <span>{{ caption }}</span>
+    </div>
+  }
+</article>

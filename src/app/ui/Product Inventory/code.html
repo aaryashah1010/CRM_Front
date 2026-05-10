@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Trading ERP - Product Listing</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-bright": "#fbf8fc",
+                    "error": "#ba1a1a",
+                    "secondary": "#545f72",
+                    "on-secondary": "#ffffff",
+                    "tertiary-container": "#3e2700",
+                    "on-error-container": "#93000a",
+                    "secondary-fixed-dim": "#bcc7dd",
+                    "on-surface": "#1b1b1e",
+                    "on-secondary-fixed-variant": "#3c475a",
+                    "inverse-primary": "#b6c6ef",
+                    "primary": "#031635",
+                    "surface": "#fbf8fc",
+                    "background": "#fbf8fc",
+                    "secondary-fixed": "#d8e3fa",
+                    "on-primary-fixed-variant": "#364768",
+                    "on-primary": "#ffffff",
+                    "tertiary-fixed": "#ffddb1",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#586377",
+                    "on-background": "#1b1b1e",
+                    "tertiary": "#231400",
+                    "on-primary-container": "#8293b8",
+                    "primary-container": "#1a2b4b",
+                    "surface-tint": "#4e5e81",
+                    "on-tertiary-fixed": "#291800",
+                    "outline-variant": "#c5c6cf",
+                    "tertiary-fixed-dim": "#e8c08a",
+                    "error-container": "#ffdad6",
+                    "on-tertiary-container": "#b08d5b",
+                    "surface-container-highest": "#e4e2e5",
+                    "on-surface-variant": "#44474e",
+                    "secondary-container": "#d5e0f7",
+                    "on-secondary-fixed": "#111c2c",
+                    "primary-fixed": "#d8e2ff",
+                    "surface-container-low": "#f5f3f6",
+                    "inverse-surface": "#303033",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error": "#ffffff",
+                    "surface-container": "#efedf0",
+                    "primary-fixed-dim": "#b6c6ef",
+                    "on-primary-fixed": "#081b3a",
+                    "surface-variant": "#e4e2e5",
+                    "outline": "#75777f",
+                    "surface-dim": "#dbd9dc",
+                    "on-tertiary-fixed-variant": "#5d4217",
+                    "surface-container-high": "#e9e7eb",
+                    "inverse-on-surface": "#f2f0f3"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "base": "4px",
+                    "md": "16px",
+                    "lg": "24px",
+                    "xs": "4px",
+                    "margin": "20px",
+                    "gutter": "12px",
+                    "xl": "32px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "h3": ["Inter"],
+                    "label-bold": ["Inter"],
+                    "data-mono": ["JetBrains Mono"],
+                    "h1": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-subtle": ["Inter"],
+                    "h2": ["Inter"],
+                    "body-base": ["Inter"]
+            },
+            "fontSize": {
+                    "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "data-mono": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "label-subtle": ["12px", {"lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "h2": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-base": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5c6cf;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #75777f;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body-base text-on-surface antialiased">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-md h-12 sticky top-0 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline z-40">
+<div class="flex items-center gap-xl">
+<span class="font-h2 text-h2 font-bold text-primary dark:text-inverse-primary">Trading ERP</span>
+<div class="hidden md:flex items-center bg-surface-container-low px-sm py-1 rounded border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-64" placeholder="Search products, SKUs..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="px-md py-1 bg-primary text-on-primary font-label-bold text-label-bold rounded hover:opacity-90 transition-opacity">
+                Quick Action
+            </button>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-surface-container-high p-1 rounded transition-colors">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-surface-container-high p-1 rounded transition-colors">help_outline</span>
+</div>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center border border-outline-variant">
+<img alt="User Profile Avatar" class="w-full h-full rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDw-9Kl_Txt1ovgnmR0k4vuc4XaWjeNn3QCUpkzXMleANzmcjPk0hRwWIJYEgCkRtNVq4NZm0CyakVrsQJ5ReZzMupnkWKhjma9zEstUViOx-5UIDw18wTRr793paD1ylUPc6TqNYJ9CjgCm6ZAHoouZrUfMgnmU-U2rwfZsOH3d1ePGIZvEGm_j31qJs-HZgMLKqLSaFCfDCzm5d5m2OaLGsr2JxIXCRPH5dQvrXIR1b_A7KD1OA1kDYUb1UE-j923CqUCTd2K_YuW"/>
+</div>
+</div>
+</header>
+<div class="flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col py-md bg-primary dark:bg-primary-container w-60 z-50 overflow-y-auto hidden md:flex shadow-sm">
+<div class="px-md mb-xl">
+<h1 class="font-h3 text-h3 text-on-primary dark:text-on-primary-container">Global Trade</h1>
+<p class="text-[10px] text-on-primary/60 tracking-wider">MANAGEMENT PORTAL</p>
+</div>
+<nav class="flex-1 flex flex-col space-y-1">
+<!-- Dashboard -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- User Management -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">group</span>
+<span>User Management</span>
+</a>
+<!-- Product Categories -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">category</span>
+<span>Product Categories</span>
+</a>
+<!-- Products - ACTIVE -->
+<a class="bg-secondary-container text-on-secondary-container font-bold rounded-lg mx-2 px-4 py-2 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Products</span>
+</a>
+<!-- CRM/Leads -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">leaderboard</span>
+<span>Leads/CRM</span>
+</a>
+<!-- Quotations -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">request_quote</span>
+<span>Quotations</span>
+</a>
+<!-- Invoices -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span>Invoices</span>
+</a>
+<!-- Inventory -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">warehouse</span>
+<span>Inventory</span>
+</a>
+<!-- Reports -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Reports</span>
+</a>
+<!-- Settings -->
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="mt-auto px-2 space-y-1">
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">support_agent</span>
+<span>Support</span>
+</a>
+<a class="text-on-primary/70 dark:text-on-primary-container/70 hover:text-on-primary px-4 py-2 hover:bg-on-primary/10 transition-all duration-150 flex items-center gap-sm font-label-subtle text-label-subtle" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-60 min-h-screen">
+<!-- Breadcrumb & Header -->
+<div class="px-lg py-md bg-white border-b border-outline-variant flex justify-between items-center sticky top-12 z-30">
+<div>
+<nav class="flex text-label-subtle text-on-surface-variant mb-1">
+<span>Inventory</span>
+<span class="mx-2">/</span>
+<span class="text-primary font-semibold">Product Listing</span>
+</nav>
+<h2 class="font-h1 text-h1 text-on-surface">Product Inventory</h2>
+</div>
+<div class="flex gap-md">
+<button class="flex items-center gap-sm px-md py-2 border border-outline-variant rounded hover:bg-surface-container-low transition-colors font-label-bold text-label-bold text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+                        EXPORT CSV
+                    </button>
+<button class="flex items-center gap-sm px-md py-2 bg-primary text-on-primary rounded hover:bg-primary-container transition-colors font-label-bold text-label-bold">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        ADD PRODUCT
+                    </button>
+</div>
+</div>
+<!-- Filters Bar -->
+<div class="px-lg py-sm bg-surface-container-lowest border-b border-outline-variant flex flex-wrap items-center gap-md">
+<div class="flex items-center gap-sm">
+<span class="text-label-subtle font-semibold text-on-surface-variant">Category:</span>
+<select class="bg-white border border-outline-variant rounded text-body-sm py-1 pl-2 pr-8 focus:ring-1 focus:ring-primary h-8">
+<option>All Categories</option>
+<option>Electronics</option>
+<option>Machinery</option>
+<option>Textiles</option>
+<option>Chemicals</option>
+</select>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-label-subtle font-semibold text-on-surface-variant">Stock Status:</span>
+<select class="bg-white border border-outline-variant rounded text-body-sm py-1 pl-2 pr-8 focus:ring-1 focus:ring-primary h-8">
+<option>All Statuses</option>
+<option>In Stock</option>
+<option>Low Stock</option>
+<option>Out of Stock</option>
+</select>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-label-subtle font-semibold text-on-surface-variant">Tax Slab:</span>
+<select class="bg-white border border-outline-variant rounded text-body-sm py-1 pl-2 pr-8 focus:ring-1 focus:ring-primary h-8">
+<option>All GST</option>
+<option>0%</option>
+<option>5%</option>
+<option>12%</option>
+<option>18%</option>
+<option>28%</option>
+</select>
+</div>
+<button class="ml-auto text-label-subtle text-primary font-bold hover:underline">Clear All Filters</button>
+</div>
+<!-- Table Container -->
+<div class="px-lg py-md">
+<div class="bg-white rounded border border-outline-variant overflow-hidden shadow-sm">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-bold text-label-bold border-b border-outline-variant">
+<th class="px-md py-sm w-12"><input class="rounded-sm border-outline-variant focus:ring-primary" type="checkbox"/></th>
+<th class="px-md py-sm">SKU <span class="material-symbols-outlined text-[14px]">unfold_more</span></th>
+<th class="px-md py-sm">PRODUCT NAME <span class="material-symbols-outlined text-[14px]">unfold_more</span></th>
+<th class="px-md py-sm">CATEGORY</th>
+<th class="px-md py-sm text-right">STOCK LEVEL</th>
+<th class="px-md py-sm text-right">UNIT PRICE</th>
+<th class="px-md py-sm">TAX SLAB</th>
+<th class="px-md py-sm text-center">ACTIONS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors h-8">
+<td class="px-md py-sm"><input class="rounded-sm border-outline-variant focus:ring-primary" type="checkbox"/></td>
+<td class="px-md py-sm font-data-mono text-data-mono text-primary">SKU-2024-001</td>
+<td class="px-md py-sm font-semibold">High-Precision Servo Motor 400W</td>
+<td class="px-md py-sm">Machinery</td>
+<td class="px-md py-sm text-right">
+<div class="flex items-center justify-end gap-sm">
+<span class="text-data-mono">1,240</span>
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+</div>
+</td>
+<td class="px-md py-sm text-right font-data-mono">$450.00</td>
+<td class="px-md py-sm">
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded">GST 18%</span>
+</td>
+<td class="px-md py-sm text-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-primary">edit</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-error ml-2">delete</span>
+</td>
+</tr>
+<!-- Row 2 (Low Stock) -->
+<tr class="hover:bg-surface-container-low transition-colors h-8">
+<td class="px-md py-sm"><input class="rounded-sm border-outline-variant focus:ring-primary" type="checkbox"/></td>
+<td class="px-md py-sm font-data-mono text-data-mono text-primary">SKU-2024-042</td>
+<td class="px-md py-sm font-semibold">Industrial Grade Nitrile Gloves</td>
+<td class="px-md py-sm">Safety Gear</td>
+<td class="px-md py-sm text-right">
+<div class="flex items-center justify-end gap-sm">
+<span class="text-data-mono font-bold text-error">12</span>
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+</div>
+</td>
+<td class="px-md py-sm text-right font-data-mono">$12.50</td>
+<td class="px-md py-sm">
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded">GST 12%</span>
+</td>
+<td class="px-md py-sm text-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-primary">edit</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-error ml-2">delete</span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors h-8">
+<td class="px-md py-sm"><input class="rounded-sm border-outline-variant focus:ring-primary" type="checkbox"/></td>
+<td class="px-md py-sm font-data-mono text-data-mono text-primary">SKU-2024-118</td>
+<td class="px-md py-sm font-semibold">Teflon Coated Insulated Cable</td>
+<td class="px-md py-sm">Electrical</td>
+<td class="px-md py-sm text-right">
+<div class="flex items-center justify-end gap-sm">
+<span class="text-data-mono">850</span>
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+</div>
+</td>
+<td class="px-md py-sm text-right font-data-mono">$3.45/m</td>
+<td class="px-md py-sm">
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded">GST 18%</span>
+</td>
+<td class="px-md py-sm text-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-primary">edit</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-error ml-2">delete</span>
+</td>
+</tr>
+<!-- Row 4 (Medium Stock) -->
+<tr class="hover:bg-surface-container-low transition-colors h-8">
+<td class="px-md py-sm"><input class="rounded-sm border-outline-variant focus:ring-primary" type="checkbox"/></td>
+<td class="px-md py-sm font-data-mono text-data-mono text-primary">SKU-2024-099</td>
+<td class="px-md py-sm font-semibold">Pneumatic Air Cylinder DNC</td>
+<td class="px-md py-sm">Machinery</td>
+<td class="px-md py-sm text-right">
+<div class="flex items-center justify-end gap-sm">
+<span class="text-data-mono font-bold text-tertiary-container">45</span>
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+</div>
+</td>
+<td class="px-md py-sm text-right font-data-mono">$89.00</td>
+<td class="px-md py-sm">
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded">GST 18%</span>
+</td>
+<td class="px-md py-sm text-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-primary">edit</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-error ml-2">delete</span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low transition-colors h-8">
+<td class="px-md py-sm"><input class="rounded-sm border-outline-variant focus:ring-primary" type="checkbox"/></td>
+<td class="px-md py-sm font-data-mono text-data-mono text-primary">SKU-2024-156</td>
+<td class="px-md py-sm font-semibold">Stainless Steel Bolt Set (M8)</td>
+<td class="px-md py-sm">Fasteners</td>
+<td class="px-md py-sm text-right">
+<div class="flex items-center justify-end gap-sm">
+<span class="text-data-mono">5,000</span>
+<span class="w-2 h-2 rounded-full bg-green-500"></span>
+</div>
+</td>
+<td class="px-md py-sm text-right font-data-mono">$0.15/pc</td>
+<td class="px-md py-sm">
+<span class="px-2 py-0.5 bg-secondary-container text-on-secondary-container text-[11px] font-bold rounded">GST 5%</span>
+</td>
+<td class="px-md py-sm text-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-primary">edit</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer hover:text-error ml-2">delete</span>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- Pagination -->
+<div class="px-md py-sm bg-surface-container flex items-center justify-between border-t border-outline-variant">
+<div class="text-body-sm text-on-surface-variant">
+                            Showing <span class="font-bold">1-10</span> of <span class="font-bold">256</span> results
+                        </div>
+<div class="flex items-center gap-base">
+<button class="p-1 border border-outline-variant rounded hover:bg-white text-on-surface-variant disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="px-3 py-1 bg-primary text-on-primary text-label-bold rounded">1</button>
+<button class="px-3 py-1 border border-outline-variant rounded hover:bg-white text-label-bold">2</button>
+<button class="px-3 py-1 border border-outline-variant rounded hover:bg-white text-label-bold">3</button>
+<span class="px-2">...</span>
+<button class="px-3 py-1 border border-outline-variant rounded hover:bg-white text-label-bold">26</button>
+<button class="p-1 border border-outline-variant rounded hover:bg-white text-on-surface-variant">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<div class="flex items-center gap-sm">
+<span class="text-body-sm text-on-surface-variant">Rows per page:</span>
+<select class="bg-transparent border-none text-body-sm font-bold focus:ring-0 cursor-pointer">
+<option>10</option>
+<option>25</option>
+<option>50</option>
+<option>100</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+<!-- Dashboard Summary Bento Grid (Bottom) -->
+<div class="px-lg pb-xl grid grid-cols-1 md:grid-cols-4 gap-md mt-lg">
+<div class="bg-white border border-outline-variant p-md rounded shadow-sm flex flex-col justify-between">
+<span class="text-label-subtle font-bold text-on-surface-variant">TOTAL SKUS</span>
+<div class="flex items-end justify-between mt-sm">
+<span class="text-h1 font-h1">14,208</span>
+<span class="text-green-600 text-label-bold flex items-center"><span class="material-symbols-outlined text-[16px]">trending_up</span> +2.4%</span>
+</div>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded shadow-sm flex flex-col justify-between border-l-4 border-l-error">
+<span class="text-label-subtle font-bold text-on-surface-variant">LOW STOCK ITEMS</span>
+<div class="flex items-end justify-between mt-sm">
+<span class="text-h1 font-h1 text-error">42</span>
+<span class="text-on-surface-variant text-label-subtle underline cursor-pointer">View List</span>
+</div>
+</div>
+<div class="bg-white border border-outline-variant p-md rounded shadow-sm flex flex-col justify-between">
+<span class="text-label-subtle font-bold text-on-surface-variant">INVENTORY VALUE</span>
+<div class="flex items-end justify-between mt-sm">
+<span class="text-h1 font-h1">$4.2M</span>
+<span class="material-symbols-outlined text-on-surface-variant">account_balance_wallet</span>
+</div>
+</div>
+<div class="bg-primary-container p-md rounded shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="relative z-10">
+<span class="text-label-subtle font-bold text-on-primary-container/80">WAREHOUSE CAPACITY</span>
+<div class="mt-sm">
+<span class="text-h1 font-h1 text-white">82%</span>
+</div>
+<div class="w-full bg-white/20 h-1.5 rounded-full mt-2">
+<div class="bg-white h-full rounded-full w-[82%]"></div>
+</div>
+</div>
+<span class="material-symbols-outlined absolute -bottom-2 -right-2 text-[64px] text-white/10 rotate-12">warehouse</span>
+</div>
+</div>
+</main>
+</div>
+<!-- Background Decoration -->
+<div class="fixed inset-0 pointer-events-none opacity-[0.03] z-[-1]">
+<img class="w-full h-full object-cover grayscale" data-alt="A high-density industrial logistics center with towering steel shelving units reaching towards a skylit ceiling. The scene is captured in a minimalist, light-mode aesthetic with cool blue and white tones. Professional high-key lighting emphasizes the structural order and clean surfaces of the trading environment. The mood is highly organized and technologically advanced, echoing the precision of an enterprise resource planning software interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4MP_khD5UHT-_sbBWdAgObXSOXFMiiOmseqiYDWhgZ2M2m8Wtjd0l0zM8wgX3KELty2IeWafhSBd1ryBhg8NRbGsy3kzklrl9J64hsqep3IB-PtkxlrvaGY9CoM9NzpMtR-J6kOhzsj_5Yy2VL-hu3SJqq3KpMuqGQBchPdArQmU8kpRDjqX1qNznAWguxeA5dp0CcPAtSly49V7CrkbyGo-XVKg3e3cXDB_6YPfx5JG-TXnzKSU_3ZkzoIaUXsqRvASYqMHrpyIJ"/>
+</div>
+</body></html>

@@ -1,0 +1,305 @@
+<main class="inventory-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Main / <strong>Inventory Overview</strong></nav>
+      <h1>Inventory Overview</h1>
+      <p>Live stock balances, valuation, reorder risk, and stock movement history.</p>
+    </div>
+    <div class="page-actions">
+      <button class="secondary-action" type="button" (click)="loadInitialData()">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
+      <button class="primary-action" type="button" (click)="openAdjustment()">
+        <span class="material-symbols-outlined">add</span>
+        Add Stock
+      </button>
+    </div>
+  </div>
+
+  <section class="metrics-grid" aria-label="Inventory metrics">
+    <article>
+      <span class="material-symbols-outlined blue">payments</span>
+      <p>Total Stock Value</p>
+      <strong>{{ formatMoney(metrics()?.inventoryValue ?? 0) }}</strong>
+    </article>
+    <article>
+      <span class="material-symbols-outlined amber">warning</span>
+      <p>Low Stock Alerts</p>
+      <strong>{{ metrics()?.lowStockItems ?? 0 }}</strong>
+    </article>
+    <article>
+      <span class="material-symbols-outlined red">dangerous</span>
+      <p>Out of Stock</p>
+      <strong>{{ metrics()?.outOfStockItems ?? 0 }}</strong>
+    </article>
+    <article>
+      <span class="material-symbols-outlined green">inventory_2</span>
+      <p>Stock On Hand</p>
+      <strong>{{ formatQty(metrics()?.totalStockOnHand ?? 0) }}</strong>
+    </article>
+  </section>
+
+  <section class="filter-card">
+    <select #categorySelect (change)="applyCategory(categorySelect.value)">
+      <option value="0">All categories</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+    <select #stockSelect (change)="applyStockStatus(stockSelect.value)">
+      @for (option of stockOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search SKU, product, category..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+  </section>
+
+  <section class="table-card">
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th class="numeric">On-Hand</th>
+            <th class="numeric">Reserved</th>
+            <th class="numeric">Available</th>
+            <th class="numeric">Reorder Level</th>
+            <th class="numeric">Stock Value</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="10" class="empty-cell">Loading inventory...</td></tr>
+          } @else if (items().length === 0) {
+            <tr><td colspan="10" class="empty-cell">No inventory items found.</td></tr>
+          } @else {
+            @for (item of items(); track item.productId) {
+              <tr>
+                <td class="mono">{{ item.sku }}</td>
+                <td>
+                  <strong>{{ item.name }}</strong>
+                  <small>Last movement: {{ formatDate(item.lastMovementDate) }}</small>
+                </td>
+                <td>{{ item.category?.name || 'Uncategorized' }}</td>
+                <td class="numeric mono">{{ formatQty(item.quantityOnHand, item.unit) }}</td>
+                <td class="numeric mono">{{ formatQty(item.quantityReserved, item.unit) }}</td>
+                <td class="numeric mono">{{ formatQty(item.quantityAvailable, item.unit) }}</td>
+                <td class="numeric mono">{{ formatQty(item.reorderLevel, item.unit) }}</td>
+                <td class="numeric mono">{{ formatMoney(item.stockValue) }}</td>
+                <td>
+                  <span class="stock-pill" [attr.data-tone]="stockTone(item.status)">
+                    {{ stockLabel(item.status) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="Adjust stock" (click)="openAdjustment(item, $event)">
+                    <span class="material-symbols-outlined">inventory</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="insights-grid">
+    <article class="category-card">
+      <header>
+        <div>
+          <p>Category Stock Value</p>
+          <h2>Top Categories</h2>
+        </div>
+      </header>
+      @if ((metrics()?.categoryBreakdown?.length ?? 0) === 0) {
+        <p class="empty-note">No category stock value available.</p>
+      } @else {
+        <div class="category-list">
+          @for (category of (metrics()?.categoryBreakdown ?? []); track category.id ?? category.code) {
+            <div>
+              <span>{{ category.name }}</span>
+              <strong>{{ formatMoney(category.stockValue) }}</strong>
+              <em>{{ category.productCount }} product(s)</em>
+              <div class="bar"><i [style.width.%]="categoryPercent(category.stockValue)"></i></div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="movement-card">
+      <header>
+        <div>
+          <p>Stock Ledger</p>
+          <h2>Recent Movements</h2>
+        </div>
+        <select #movementSelect (change)="applyMovementType(movementSelect.value)">
+          @for (option of movementOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </header>
+      <div class="movement-list">
+        @if (movements().length === 0) {
+          <p class="empty-note">No stock movements found.</p>
+        } @else {
+          @for (movement of movements(); track movement.id) {
+            <div class="movement-row">
+              <span class="movement-icon" [attr.data-direction]="movementDirection(movement.movementType)">
+                <span class="material-symbols-outlined">
+                  {{ movementDirection(movement.movementType) === 'out' ? 'arrow_upward' : 'arrow_downward' }}
+                </span>
+              </span>
+              <div>
+                <strong>{{ movement.product.sku }} - {{ movement.product.name }}</strong>
+                <small>{{ movementLabel(movement.movementType) }} · {{ formatDate(movement.movementDate) }}</small>
+                @if (movement.remarks) {
+                  <em>{{ movement.remarks }}</em>
+                }
+              </div>
+              <span class="movement-qty">
+                @if (movement.quantityIn > 0) {
+                  +{{ formatQty(movement.quantityIn, movement.product.unit) }}
+                } @else {
+                  -{{ formatQty(movement.quantityOut, movement.product.unit) }}
+                }
+              </span>
+            </div>
+          }
+        }
+      </div>
+      <footer class="movement-footer">
+        <span>Showing {{ movementPageStart() }}-{{ movementPageEnd() }} of {{ movementTotalItems() }}</span>
+        <div class="pager">
+          <button type="button" (click)="goToMovementPage(movementPage() - 1)" [disabled]="movementPage() === 1">
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+          <span>{{ movementPage() }} of {{ movementTotalPages() }}</span>
+          <button type="button" (click)="goToMovementPage(movementPage() + 1)" [disabled]="movementPage() === movementTotalPages()">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </div>
+      </footer>
+    </article>
+  </section>
+</main>
+
+@if (isAdjustmentOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal stock-modal" [formGroup]="adjustmentForm" (ngSubmit)="saveAdjustment()" novalidate>
+      <header>
+        <div>
+          <p>Inventory adjustment</p>
+          <h2>{{ selectedItem()?.name || 'New Stock Movement' }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeAdjustment()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (adjustmentError()) {
+        <p class="error-banner" role="alert">{{ adjustmentError() }}</p>
+      }
+
+      @if (selectedItem(); as item) {
+        <div class="stock-summary">
+          <span>Current available</span>
+          <strong>{{ formatQty(item.quantityAvailable, item.unit) }}</strong>
+        </div>
+      }
+
+      <div class="form-grid">
+        <label class="wide">
+          Product
+          <select class="product-select-control" formControlName="productId" (change)="selectAdjustmentProductById($any($event.target).value)">
+            <option value="0">Select product</option>
+            @for (product of adjustmentProducts(); track product.id) {
+              <option [value]="product.id">
+                {{ product.sku }} - {{ product.name }} | Available: {{ formatQty(product.quantityAvailable, product.unit) }}
+              </option>
+            }
+          </select>
+          @if (adjustmentProducts().length === 0) {
+            <small class="field-error">No active products are available for stock adjustment.</small>
+          }
+          @if (isAdjustmentControlInvalid('productId')) {
+            <small class="field-error">Product is required.</small>
+          }
+        </label>
+        <section class="direction-control">
+          <div class="field-title">Movement type</div>
+          <div class="segmented-control">
+            <button type="button" [class.active]="isAdjustmentDirection('in')" (click)="setAdjustmentDirection('in')">
+              Add stock
+            </button>
+            <button type="button" [class.active]="isAdjustmentDirection('out')" (click)="setAdjustmentDirection('out')">
+              Reduce stock
+            </button>
+          </div>
+        </section>
+        <label>
+          Quantity
+          <input type="number" min="0.001" step="0.001" formControlName="quantity">
+          @if (isAdjustmentControlInvalid('quantity')) {
+            <small class="field-error">Quantity must be greater than 0.</small>
+          }
+        </label>
+        <label>
+          Movement date
+          <input type="date" formControlName="movementDate">
+          @if (isAdjustmentControlInvalid('movementDate')) {
+            <small class="field-error">Movement date is required.</small>
+          }
+        </label>
+        <label class="wide">
+          Reason
+          <textarea formControlName="remarks" rows="3"></textarea>
+          @if (isAdjustmentControlInvalid('remarks')) {
+            <small class="field-error">Reason must be at least 3 characters.</small>
+          }
+        </label>
+      </div>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeAdjustment()">Cancel</button>
+        <button type="submit" class="save-stock-button" [disabled]="isSaving()">
+          <span>{{ isSaving() ? 'Saving...' : 'Save Stock Movement' }}</span>
+        </button>
+      </footer>
+    </form>
+  </section>
+}

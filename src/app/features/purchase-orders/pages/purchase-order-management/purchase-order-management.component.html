@@ -1,0 +1,547 @@
+<main class="purchase-order-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Procurement / <strong>Purchase Orders</strong></nav>
+      <h1>Purchase Orders</h1>
+      <p>Manage vendor orders, delivery due dates, procurement value, and order line items.</p>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">add</span>
+      Create New PO
+    </button>
+  </div>
+
+  <section class="metrics-grid" aria-label="Purchase order metrics">
+    <article>
+      <p>Total PO Value</p>
+      <strong>{{ formatMoney(metrics()?.totalValue ?? 0) }}</strong>
+    </article>
+    <article>
+      <p>Open Value</p>
+      <strong>{{ formatMoney(metrics()?.openValue ?? 0) }}</strong>
+    </article>
+    <article>
+      <p>Pending Deliveries</p>
+      <strong>{{ metrics()?.pendingDeliveries ?? 0 }}</strong>
+    </article>
+    <article>
+      <p>Overdue Shipments</p>
+      <strong class="danger">{{ metrics()?.overdueShipments ?? 0 }}</strong>
+    </article>
+  </section>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search PO number, vendor..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+
+    <select #statusSelect (change)="applyStatusFilter(statusSelect.value)">
+      @for (option of statusOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+
+    <input #fromDateInput type="date" aria-label="From order date" (change)="applyFromDate(fromDateInput.value)">
+    <input #toDateInput type="date" aria-label="To order date" (change)="applyToDate(toDateInput.value)">
+
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    @if (successMessage()) {
+      <p class="success-banner" role="status">
+        {{ successMessage() }}
+        <button type="button" class="banner-dismiss" (click)="dismissSuccess()" aria-label="Dismiss">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </p>
+    }
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>PO #</th>
+            <th>Vendor</th>
+            <th>Order Date</th>
+            <th>Expected Delivery</th>
+            <th class="numeric">Total Amount</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="7" class="empty-cell">Loading purchase orders...</td></tr>
+          } @else if (purchaseOrders().length === 0) {
+            <tr><td colspan="7" class="empty-cell">No purchase orders found.</td></tr>
+          } @else {
+            @for (order of purchaseOrders(); track order.id) {
+              <tr class="clickable-row" (click)="viewPurchaseOrder(order.id)">
+                <td class="mono"><strong>{{ order.poNumber }}</strong></td>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(order) }}</span>
+                    <div>
+                      <strong>{{ order.vendor?.name || 'Vendor not set' }}</strong>
+                      <small>{{ order.vendor?.vendorCode || order.vendor?.gstNumber || 'No vendor code' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ formatDate(order.orderDate) }}</td>
+                <td class="mono" [class.overdue]="effectiveStatus(order) === 'overdue'">
+                  {{ formatDate(order.expectedDeliveryDate) }}
+                </td>
+                <td class="numeric mono">{{ formatMoney(order.totalAmount) }}</td>
+                <td>
+                  <span class="status-pill" [attr.data-tone]="statusTone(effectiveStatus(order))">
+                    {{ statusLabel(effectiveStatus(order)) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="View PO" (click)="$event.stopPropagation(); viewPurchaseOrder(order.id)">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                  @if (canEdit(order)) {
+                    <button type="button" title="Edit PO" (click)="openEditForm(order, $event)">
+                      <span class="material-symbols-outlined">edit</span>
+                    </button>
+                  }
+                  @if (canSend(order)) {
+                    <button type="button" title="Send PO" [disabled]="actionOrderId() === order.id" (click)="sendPurchaseOrder(order, $event)">
+                      <span class="material-symbols-outlined">send</span>
+                    </button>
+                  }
+                  @if (canReceive(order)) {
+                    <button type="button" title="Receive Goods" [disabled]="isFetching() || isReceiving()" (click)="openReceiveGoods(order, $event)">
+                      <span class="material-symbols-outlined">inventory_2</span>
+                    </button>
+                  }
+                  @if (canCancel(order)) {
+                    <button type="button" title="Cancel PO" [disabled]="actionOrderId() === order.id" (click)="cancelPurchaseOrder(order, $event)">
+                      <span class="material-symbols-outlined">block</span>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal purchase-order-modal" [formGroup]="purchaseOrderForm" (ngSubmit)="savePurchaseOrder()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create purchase order' : 'Edit purchase order' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Purchase Order' : selectedPurchaseOrder()?.poNumber }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>
+          Vendor
+          <select formControlName="vendorId" (change)="applySelectedVendor()">
+            <option [ngValue]="0">Select vendor</option>
+            @for (vendor of vendors(); track vendor.id) {
+              <option [ngValue]="vendor.id">{{ vendor.vendorCode }} - {{ vendor.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Payment term
+          <select formControlName="paymentTermId">
+            <option [ngValue]="0">Not set</option>
+            @for (term of paymentTerms(); track term.id) {
+              <option [ngValue]="term.id">{{ term.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Order date <input type="date" formControlName="orderDate"></label>
+        <label>Expected delivery <input type="date" formControlName="expectedDeliveryDate"></label>
+        <label class="wide">Delivery address <textarea formControlName="deliveryAddress" rows="3"></textarea></label>
+        <label class="wide">Notes <input type="text" formControlName="notes"></label>
+      </div>
+
+      <section class="items-section" formArrayName="items">
+        <div class="items-header">
+          <div>
+            <p>Purchase order items</p>
+            <strong>{{ lineItems.length }} line item(s)</strong>
+          </div>
+          <button class="secondary-action" type="button" (click)="addItem()">
+            <span class="material-symbols-outlined">add</span>
+            Add Line
+          </button>
+        </div>
+
+        @for (itemGroup of lineItems.controls; track itemGroup; let idx = $index) {
+          <div class="line-item-grid" [formGroupName]="idx">
+            <label class="product-select">
+              Product
+              <select formControlName="productId" (change)="applySelectedProduct(idx)">
+                <option [ngValue]="0">Manual line</option>
+                @for (product of products(); track product.id) {
+                  <option [ngValue]="product.id">{{ product.sku }} - {{ product.name }}</option>
+                }
+              </select>
+            </label>
+            <label class="product-name-field">
+              Product name
+              <input type="text" formControlName="productNameSnapshot">
+            </label>
+            <label class="sku-field">
+              SKU
+              <input type="text" formControlName="skuSnapshot">
+            </label>
+            <label class="hsn-field">
+              HSN/SAC
+              <input type="text" formControlName="hsnSacCode">
+            </label>
+            <label class="qty-field">
+              Qty
+              <input type="number" min="0.001" step="0.001" formControlName="quantity">
+            </label>
+            <label class="unit-field">
+              Unit
+              <input type="text" formControlName="unit">
+            </label>
+            <label class="price-field">
+              Unit price
+              <input type="number" min="0" step="0.01" formControlName="unitPrice">
+            </label>
+            <label class="discount-field">
+              Disc %
+              <input type="number" min="0" max="100" step="0.01" formControlName="discountPercent">
+            </label>
+            <label class="tax-field">
+              CGST %
+              <input type="number" min="0" max="100" step="0.01" formControlName="cgstRate">
+            </label>
+            <label class="tax-field">
+              SGST %
+              <input type="number" min="0" max="100" step="0.01" formControlName="sgstRate">
+            </label>
+            <label class="tax-field">
+              IGST %
+              <input type="number" min="0" max="100" step="0.01" formControlName="igstRate">
+            </label>
+            <div class="line-total">
+              <span>Line total</span>
+              <strong>{{ formatMoney(lineTotal(idx)) }}</strong>
+            </div>
+            <button class="remove-line" type="button" title="Remove line" (click)="removeItem(idx)">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          </div>
+        }
+      </section>
+
+      <section class="totals-strip">
+        <span>Subtotal <strong>{{ formatMoney(formSubtotal()) }}</strong></span>
+        <span>Tax <strong>{{ formatMoney(formTax()) }}</strong></span>
+        <span>Total <strong>{{ formatMoney(formTotal()) }}</strong></span>
+      </section>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Purchase Order' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}
+
+@if (isDetailOpen()) {
+  @if (selectedPurchaseOrder(); as order) {
+    <section class="modal-backdrop">
+      <article class="modal detail-modal">
+        <header>
+          <div>
+            <p>Purchase order detail</p>
+            <h2>{{ order.poNumber }}</h2>
+          </div>
+          <button type="button" class="icon-close" (click)="closeDetail()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="detail-summary">
+          <div>
+            <span>Vendor</span>
+            <strong>{{ order.vendor?.name || 'Not set' }}</strong>
+            <small>{{ order.vendor?.vendorCode || 'No vendor code' }}</small>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong class="status-pill" [attr.data-tone]="statusTone(effectiveStatus(order))">
+              {{ statusLabel(effectiveStatus(order)) }}
+            </strong>
+          </div>
+          <div>
+            <span>Order date</span>
+            <strong>{{ formatDate(order.orderDate) }}</strong>
+          </div>
+          <div>
+            <span>Expected delivery</span>
+            <strong>{{ formatDate(order.expectedDeliveryDate) }}</strong>
+          </div>
+          <div>
+            <span>Payment term</span>
+            <strong>{{ order.paymentTerm?.name || 'Not set' }}</strong>
+          </div>
+          <div>
+            <span>Total amount</span>
+            <strong>{{ formatMoney(order.totalAmount) }}</strong>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <section>
+            <h3>Delivery Address</h3>
+            <p>{{ order.deliveryAddress || 'Not set' }}</p>
+          </section>
+          <section>
+            <h3>Notes</h3>
+            <p>{{ order.notes || 'No notes recorded.' }}</p>
+          </section>
+        </div>
+
+        <div class="table-scroll detail-items">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Received</th>
+                <th class="numeric">Unit Price</th>
+                <th class="numeric">Tax</th>
+                <th class="numeric">Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.id) {
+                <tr>
+                  <td>
+                    <strong>{{ item.productNameSnapshot }}</strong>
+                    <small>{{ item.skuSnapshot || item.hsnSacCode || 'No SKU' }}</small>
+                  </td>
+                  <td class="mono">{{ item.quantity }} {{ item.unit }}</td>
+                  <td class="mono">{{ item.receivedQuantity }} {{ item.unit }}</td>
+                  <td class="numeric mono">{{ formatMoney(item.unitPrice) }}</td>
+                  <td class="numeric mono">{{ formatMoney(item.taxAmount) }}</td>
+                  <td class="numeric mono">{{ formatMoney(item.lineTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer>
+          @if (canEdit(order)) {
+            <button type="button" class="secondary-action" (click)="closeDetail(); openEditForm(order)">
+              <span class="material-symbols-outlined">edit</span>
+              Edit Draft
+            </button>
+          }
+          @if (canSend(order)) {
+            <button type="button" class="primary-action" [disabled]="actionOrderId() === order.id" (click)="sendPurchaseOrder(order, $event)">
+              <span class="material-symbols-outlined">send</span>
+              Send PO
+            </button>
+          }
+          @if (canReceive(order)) {
+            <button type="button" class="primary-action" [disabled]="isFetching() || isReceiving()" (click)="closeDetail(); openReceiveGoods(order)">
+              <span class="material-symbols-outlined">inventory_2</span>
+              Receive Goods
+            </button>
+          }
+        </footer>
+      </article>
+    </section>
+  }
+}
+
+@if (isReceiveOpen()) {
+  @if (receivingOrder(); as order) {
+    <section class="modal-backdrop">
+      <article class="modal receive-modal">
+        <header>
+          <div>
+            <p>Receive goods</p>
+            <h2>{{ order.poNumber }} — {{ order.vendor?.name || 'Vendor' }}</h2>
+          </div>
+          <button type="button" class="icon-close" (click)="closeReceiveGoods()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        @if (receiveError()) {
+          <p class="error-banner" role="alert">{{ receiveError() }}</p>
+        }
+
+        <div class="form-grid">
+          <label>
+            Receive date
+            <input
+              type="date"
+              required
+              [value]="receiveDate()"
+              (change)="updateReceiveDate($any($event.target).value)"
+            >
+          </label>
+          <label>
+            Vendor invoice #
+            <input
+              type="text"
+              maxlength="100"
+              placeholder="Optional"
+              [value]="receiveInvoiceNumber()"
+              (input)="updateReceiveInvoiceNumber($any($event.target).value)"
+            >
+          </label>
+          <label>
+            Vendor invoice date
+            <input
+              type="date"
+              [value]="receiveInvoiceDate()"
+              (change)="updateReceiveInvoiceDate($any($event.target).value)"
+            >
+          </label>
+          <label>
+            Notes
+            <input
+              type="text"
+              maxlength="4000"
+              placeholder="Optional"
+              [value]="receiveNotes()"
+              (input)="updateReceiveNotes($any($event.target).value)"
+            >
+          </label>
+        </div>
+
+        <section class="receive-section">
+          <div class="items-header">
+            <div>
+              <p>Items to receive</p>
+              <strong>{{ receiveLines().length }} line(s) — total receive {{ receiveTotalQuantity() }}</strong>
+            </div>
+            <button type="button" class="secondary-action" (click)="fillAllRemaining()">
+              <span class="material-symbols-outlined">done_all</span>
+              Fill remaining
+            </button>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th class="numeric">Ordered</th>
+                  <th class="numeric">Already Received</th>
+                  <th class="numeric">Pending</th>
+                  <th class="numeric">Receive Now</th>
+                  <th class="actions-cell"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (receiveLines().length === 0) {
+                  <tr>
+                    <td colspan="6" class="empty-cell">No receivable items on this purchase order.</td>
+                  </tr>
+                } @else {
+                  @for (line of receiveLines(); track line.purchaseOrderItemId) {
+                    <tr>
+                      <td>
+                        <strong>{{ line.productNameSnapshot }}</strong>
+                        <small class="mono">{{ line.skuSnapshot || 'No SKU' }}</small>
+                      </td>
+                      <td class="numeric mono">{{ line.ordered }} {{ line.unit }}</td>
+                      <td class="numeric mono">{{ line.received }} {{ line.unit }}</td>
+                      <td class="numeric mono"><strong>{{ line.pending }} {{ line.unit }}</strong></td>
+                      <td class="numeric">
+                        <input
+                          class="receive-qty"
+                          type="number"
+                          min="0"
+                          step="0.001"
+                          [max]="line.pending"
+                          [value]="line.receiveQuantity"
+                          (input)="updateReceiveQuantity(line.purchaseOrderItemId, $any($event.target).value)"
+                          [disabled]="line.pending <= 0"
+                        >
+                      </td>
+                      <td class="actions-cell">
+                        <button
+                          type="button"
+                          title="Fill remaining"
+                          [disabled]="line.pending <= 0"
+                          (click)="fillRemainingForLine(line.purchaseOrderItemId)"
+                        >
+                          <span class="material-symbols-outlined">east</span>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer>
+          <button type="button" class="secondary-action" (click)="closeReceiveGoods()">Cancel</button>
+          <button
+            type="button"
+            class="primary-action"
+            [disabled]="isReceiving() || receiveLines().length === 0"
+            (click)="submitReceiveGoods()"
+          >
+            <span class="material-symbols-outlined">inventory_2</span>
+            {{ isReceiving() ? 'Receiving...' : 'Confirm Receive' }}
+          </button>
+        </footer>
+      </article>
+    </section>
+  }
+}

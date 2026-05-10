@@ -1,0 +1,10 @@
+:host {
+  display: contents;
+
+  --color-primary: #031635;
+  --color-secondary-container: #d5e0f7;
+}
+
+.donut {
+  transition: background 0.3s ease;
+}

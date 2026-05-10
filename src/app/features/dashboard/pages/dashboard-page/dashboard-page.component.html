@@ -1,0 +1,240 @@
+<main class="dashboard-page">
+  <header class="page-header">
+    <div>
+      <nav>ERP / <strong>Dashboard</strong></nav>
+      <h1>Business Dashboard</h1>
+      <p>Live sales, purchase, inventory, receivable, payable, and lead health.</p>
+    </div>
+    <button class="secondary-action" type="button" (click)="refresh()" [disabled]="loading()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <p class="error-banner" role="alert">{{ error }}</p>
+  }
+
+  @if (loading()) {
+    <section class="empty-state">Loading dashboard...</section>
+  } @else {
+    @if (dashboard(); as data) {
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <span class="material-symbols-outlined">payments</span>
+        <p>Sales</p>
+        <strong>{{ data.sales.totalSalesAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+        <small>{{ data.sales.invoiceCount }} invoices</small>
+      </article>
+      <article class="kpi-card danger">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <p>Receivables</p>
+        <strong>{{ data.receivables.totalReceivable | currency:'INR':'symbol':'1.0-0' }}</strong>
+        <small>{{ data.receivables.overdueReceivable | currency:'INR':'symbol':'1.0-0' }} overdue</small>
+      </article>
+      <article class="kpi-card">
+        <span class="material-symbols-outlined">inventory_2</span>
+        <p>Purchases</p>
+        <strong>{{ data.purchases.totalPurchaseAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+        <small>{{ data.purchases.inwardCount }} GRNs</small>
+      </article>
+      <article class="kpi-card warning">
+        <span class="material-symbols-outlined">receipt_long</span>
+        <p>Payables</p>
+        <strong>{{ data.payables.totalPayable | currency:'INR':'symbol':'1.0-0' }}</strong>
+        <small>Vendor balance</small>
+      </article>
+      <article class="kpi-card">
+        <span class="material-symbols-outlined">warehouse</span>
+        <p>Inventory Value</p>
+        <strong>{{ data.inventory.totalStockValue | currency:'INR':'symbol':'1.0-0' }}</strong>
+        <small>{{ data.inventory.lowStockItems }} low stock</small>
+      </article>
+      <article class="kpi-card">
+        <span class="material-symbols-outlined">leaderboard</span>
+        <p>Active Leads</p>
+        <strong>{{ data.leads.activeLeads | number }}</strong>
+        <small>{{ data.leads.conversionRate | number:'1.0-1' }}% conversion</small>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel wide">
+        <header>
+          <h2>Sales & Purchase Trend</h2>
+          <p>Last 6 months from invoices and GRNs.</p>
+        </header>
+        <div class="trend-grid">
+          @for (point of data.sales.monthlySalesTrend; track point.monthStart) {
+            <div class="trend-row">
+              <span>{{ point.label }}</span>
+              <div class="bar-track"><span class="sales-bar" [style.width.%]="trendWidth(point)"></span></div>
+              <strong>{{ point.amount | currency:'INR':'symbol':'1.0-0' }}</strong>
+            </div>
+          }
+        </div>
+        <div class="trend-grid">
+          @for (point of data.purchases.monthlyPurchaseTrend; track point.monthStart) {
+            <div class="trend-row">
+              <span>{{ point.label }}</span>
+              <div class="bar-track"><span class="purchase-bar" [style.width.%]="trendWidth(point)"></span></div>
+              <strong>{{ point.amount | currency:'INR':'symbol':'1.0-0' }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="panel">
+        <header><h2>Receivables</h2></header>
+        <dl class="summary-list">
+          <div><dt>Total receivable</dt><dd>{{ data.receivables.totalReceivable | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+          <div><dt>Overdue</dt><dd>{{ data.receivables.overdueReceivable | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+          <div><dt>Due in 7 days</dt><dd>{{ data.receivables.dueSoonReceivable | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+        </dl>
+        <h3>Top outstanding customers</h3>
+        @if (data.receivables.topOutstandingCustomers.length === 0) {
+          <p class="muted">No outstanding customers.</p>
+        } @else {
+          @for (customer of data.receivables.topOutstandingCustomers; track customer.id) {
+            <div class="compact-row">
+              <span>{{ customer.name }}</span>
+              <strong>{{ customer.outstandingAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+            </div>
+          }
+        }
+      </article>
+
+      <article class="panel">
+        <header><h2>Payables</h2></header>
+        <dl class="summary-list">
+          <div><dt>Total payable</dt><dd>{{ data.payables.totalPayable | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+          <div><dt>Unpaid GRN amount</dt><dd>{{ data.payables.unpaidGrnAmount | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+        </dl>
+        <h3>Top outstanding vendors</h3>
+        @if (data.payables.topOutstandingVendors.length === 0) {
+          <p class="muted">No outstanding vendors.</p>
+        } @else {
+          @for (vendor of data.payables.topOutstandingVendors; track vendor.id) {
+            <div class="compact-row">
+              <span>{{ vendor.name }}</span>
+              <strong>{{ vendor.outstandingAmount | currency:'INR':'symbol':'1.0-0' }}</strong>
+            </div>
+          }
+        }
+      </article>
+
+      <article class="panel">
+        <header><h2>Inventory Risk</h2></header>
+        <dl class="summary-list">
+          <div><dt>Low stock</dt><dd>{{ data.inventory.lowStockItems }}</dd></div>
+          <div><dt>Out of stock</dt><dd>{{ data.inventory.outOfStockItems }}</dd></div>
+        </dl>
+        <h3>Top stock value products</h3>
+        @if (data.inventory.topStockValueProducts.length === 0) {
+          <p class="muted">No product stock value found.</p>
+        } @else {
+          @for (product of data.inventory.topStockValueProducts; track product.id) {
+            <div class="compact-row">
+              <span>{{ product.name }}</span>
+              <strong>{{ product.stockValue | currency:'INR':'symbol':'1.0-0' }}</strong>
+            </div>
+          }
+        }
+      </article>
+
+      <article class="panel">
+        <header><h2>Lead Pipeline</h2></header>
+        <dl class="summary-list">
+          <div><dt>Open value</dt><dd>{{ data.leads.leadValueOpen | currency:'INR':'symbol':'1.0-0' }}</dd></div>
+          <div><dt>Converted</dt><dd>{{ data.leads.convertedLeads }}</dd></div>
+        </dl>
+        @if (data.leads.leadsByStatus.length === 0) {
+          <p class="muted">No leads found.</p>
+        } @else {
+          @for (status of data.leads.leadsByStatus; track status.status) {
+            <div class="compact-row">
+              <span>{{ label(status.status) }}</span>
+              <strong>{{ status.count }}</strong>
+            </div>
+          }
+        }
+      </article>
+
+      <article class="panel wide">
+        <header><h2>Recent Activity</h2></header>
+        @if (data.recentActivity.length === 0) {
+          <p class="muted">No recent activity found.</p>
+        } @else {
+          <div class="activity-list">
+            @for (activity of data.recentActivity; track activity.type + activity.referenceNumber) {
+              <div class="activity-row">
+                <span class="activity-icon material-symbols-outlined">{{ activityIcon(activity) }}</span>
+                <div>
+                  <strong>{{ activity.title }}</strong>
+                  <small>{{ activity.referenceNumber }} / {{ label(activity.status) }}</small>
+                </div>
+                <span>{{ activity.amount | currency:'INR':'symbol':'1.0-0' }}</span>
+              </div>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="panel wide">
+        <header>
+          <h2>Alerts</h2>
+          <p>{{ highAlertCount() }} high priority</p>
+        </header>
+        @if (data.alerts.length === 0) {
+          <p class="muted">No alerts right now.</p>
+        } @else {
+          <div class="alert-list">
+            @for (alert of data.alerts; track alert.type + alert.referenceNumber) {
+              <div class="alert-row" [class.high]="alert.severity === 'high'">
+                <span>{{ label(alert.severity) }}</span>
+                <div>
+                  <strong>{{ alert.message }}</strong>
+                  <small>{{ alert.referenceNumber }}</small>
+                </div>
+                <strong>{{ alert.amount | currency:'INR':'symbol':'1.0-0' }}</strong>
+              </div>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="panel wide">
+        <header><h2>Recent Stock Movements</h2></header>
+        @if (data.inventory.recentStockMovements.length === 0) {
+          <p class="muted">No stock movements found.</p>
+        } @else {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Movement</th>
+                  <th class="numeric">Quantity</th>
+                  <th class="numeric">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (movement of data.inventory.recentStockMovements; track movement.id) {
+                  <tr>
+                    <td>{{ movement.productName }}</td>
+                    <td>{{ label(movement.movementType) }}</td>
+                    <td class="numeric">{{ movementQuantity(movement) | number:'1.0-3' }}</td>
+                    <td class="numeric">{{ movement.balanceAfter | number:'1.0-3' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+    </section>
+    } @else {
+      <section class="empty-state">No dashboard data found.</section>
+    }
+  }
+</main>

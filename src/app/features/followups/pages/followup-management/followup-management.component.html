@@ -1,0 +1,309 @@
+<main class="followup-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>CRM / <strong>Follow-Ups</strong></nav>
+      <h1>Scheduled Activities</h1>
+      <div class="summary-line">
+        <span>Open: <strong>{{ metrics()?.openFollowUps ?? 0 }}</strong></span>
+        <span>Overdue: <strong>{{ metrics()?.overdueFollowUps ?? 0 }}</strong></span>
+      </div>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">add</span>
+      New Activity
+    </button>
+  </div>
+
+  <section class="metric-grid">
+    <article>
+      <span>Due Today</span>
+      <strong>{{ metrics()?.dueTodayFollowUps ?? 0 }}</strong>
+    </article>
+    <article class="risk">
+      <span>Overdue</span>
+      <strong>{{ metrics()?.overdueFollowUps ?? 0 }}</strong>
+    </article>
+    <article>
+      <span>Completion Rate</span>
+      <strong>{{ metrics()?.completionRate ?? 0 }}%</strong>
+    </article>
+    <article>
+      <span>Avg. Completion</span>
+      <strong>{{ metrics()?.avgCompletionHours ?? 0 }}h</strong>
+    </article>
+  </section>
+
+  <section class="filter-card">
+    <div class="tab-strip" aria-label="Follow-up status filters">
+      <button type="button" [class.active]="status() === 'upcoming'" (click)="applyTab('upcoming')">Upcoming <span>{{ tabCount('upcoming') }}</span></button>
+      <button type="button" [class.active]="status() === 'due_today'" (click)="applyTab('due_today')">Today <span>{{ tabCount('due_today') }}</span></button>
+      <button type="button" [class.active]="status() === 'overdue'" (click)="applyTab('overdue')">Overdue <span>{{ tabCount('overdue') }}</span></button>
+      <button type="button" [class.active]="status() === 'completed'" (click)="applyTab('completed')">Completed <span>{{ tabCount('completed') }}</span></button>
+      <button type="button" [class.active]="status() === 'all'" (click)="applyTab('all')">All <span>{{ tabCount('all') }}</span></button>
+    </div>
+    <div class="filter-row">
+      <div class="search-box">
+        <span class="material-symbols-outlined">search</span>
+        <input #searchInput type="search" placeholder="Search activity, lead, customer..." (keyup.enter)="applySearch(searchInput.value)">
+      </div>
+      <select #typeSelect [value]="followUpType()" (change)="applyType(typeSelect.value)">
+        <option value="all">All types</option>
+        @for (type of options()?.types ?? []; track type) {
+          <option [value]="type">{{ label(type) }}</option>
+        }
+      </select>
+      <select #assigneeSelect [value]="assignedTo() || 0" (change)="applyAssignee(assigneeSelect.value)">
+        <option value="0">All owners</option>
+        @for (user of options()?.assignees ?? []; track user.id) {
+          <option [value]="user.id">{{ user.fullName }}</option>
+        }
+      </select>
+      <select #leadSelect [value]="leadId() || 0" (change)="applyLead(leadSelect.value)">
+        <option value="0">All leads</option>
+        @for (lead of options()?.leads ?? []; track lead.id) {
+          <option [value]="lead.id">{{ lead.leadNumber }} / {{ lead.customerCompany || lead.customerName || 'Lead' }}</option>
+        }
+      </select>
+      <button class="secondary-action" type="button" (click)="loadInitialData()">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="content-grid">
+    <section class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th>Lead / Contact</th>
+              <th>Scheduled</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th class="numeric">Value</th>
+              <th class="actions-cell">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="7" class="empty-cell">Loading follow-ups...</td></tr>
+            } @else if (followUps().length === 0) {
+              <tr><td colspan="7" class="empty-cell">No follow-ups found.</td></tr>
+            } @else {
+              @for (followUp of followUps(); track followUp.id) {
+                <tr class="clickable-row" (click)="openDetails(followUp)">
+                  <td>
+                    <div class="activity-cell">
+                      <span class="activity-icon material-symbols-outlined">{{ icon(followUp.followUpType) }}</span>
+                      <div>
+                        <strong>{{ followUp.subject || label(followUp.followUpType) }}</strong>
+                        <small>{{ label(followUp.followUpType) }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <strong>{{ leadDisplay(followUp) }}</strong>
+                    <small>{{ followUp.lead.leadNumber }} / {{ label(followUp.lead.priority) }}</small>
+                  </td>
+                  <td>
+                    <strong>{{ formatActivityDateTime(followUp.scheduledAt) }}</strong>
+                    <small>Next: {{ formatActivityDate(followUp.nextFollowUpDate) }}</small>
+                  </td>
+                  <td>{{ followUp.assignee?.fullName || 'Unassigned' }}</td>
+                  <td>
+                    <span
+                      class="status-pill"
+                      [class.success]="tone(followUp) === 'success'"
+                      [class.danger]="tone(followUp) === 'danger'"
+                      [class.warning]="tone(followUp) === 'warning'"
+                      [class.muted]="tone(followUp) === 'muted'"
+                    >
+                      {{ followUp.isOverdue ? 'Overdue' : label(followUp.status) }}
+                    </span>
+                  </td>
+                  <td class="numeric mono">{{ formatMoney(followUp.lead.expectedValue) }}</td>
+                  <td class="actions-cell">
+                    @if (followUp.status !== 'completed' && followUp.status !== 'cancelled') {
+                      <button type="button" title="Complete" (click)="completeFollowUp(followUp, $event)"><span class="material-symbols-outlined">check_circle</span></button>
+                      <button type="button" title="Cancel" (click)="cancelFollowUp(followUp, $event)"><span class="material-symbols-outlined">event_busy</span></button>
+                    }
+                    <button type="button" title="Edit" (click)="openEditForm(followUp, $event)"><span class="material-symbols-outlined">edit</span></button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+        <label>Rows: <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label>
+        <div class="pager">
+          <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1"><span class="material-symbols-outlined">chevron_left</span></button>
+          <span>{{ page() }} of {{ totalPages() }}</span>
+          <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()"><span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+      </footer>
+    </section>
+
+    <aside class="side-panel">
+      <section class="side-card">
+        <header><h2>Quick Activity Log</h2><span>{{ metrics()?.openFollowUps ?? 0 }} open</span></header>
+        <div class="type-grid">
+          @for (type of options()?.types ?? []; track type) {
+            <article>
+              <span class="material-symbols-outlined">{{ icon(type) }}</span>
+              <strong>{{ typeCount(type) }}</strong>
+              <small>{{ label(type) }}</small>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="side-card">
+        <header><h2>Priority Queue</h2><span>{{ metrics()?.priorityQueue?.length ?? 0 }}</span></header>
+        @if ((metrics()?.priorityQueue ?? []).length === 0) {
+          <p class="empty-side">No upcoming activity.</p>
+        } @else {
+          <div class="queue-list">
+            @for (item of metrics()?.priorityQueue ?? []; track item.id) {
+              <button type="button" (click)="openDetails(item)">
+                <strong>{{ item.subject || leadDisplay(item) }}</strong>
+                <small>{{ formatActivityDateTime(item.scheduledAt) }}</small>
+              </button>
+            }
+          </div>
+        }
+      </section>
+    </aside>
+  </div>
+</main>
+
+@if (selectedFollowUp() && !isFormOpen()) {
+  <section class="modal-backdrop">
+    <article class="modal detail-modal">
+      <header>
+        <div>
+          <p>Follow-up details</p>
+          <h2>{{ selectedFollowUp()?.subject || leadDisplay(selectedFollowUp()!) }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeDetails()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <div class="detail-grid">
+        <section>
+          <h3>Activity</h3>
+          <dl>
+            <div><dt>Type</dt><dd>{{ label(selectedFollowUp()?.followUpType) }}</dd></div>
+            <div><dt>Status</dt><dd>{{ selectedFollowUp()?.isOverdue ? 'Overdue' : label(selectedFollowUp()?.status) }}</dd></div>
+            <div><dt>Scheduled</dt><dd>{{ formatActivityDateTime(selectedFollowUp()?.scheduledAt ?? null) }}</dd></div>
+            <div><dt>Completed</dt><dd>{{ formatActivityDateTime(selectedFollowUp()?.completedAt ?? null) }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ selectedFollowUp()?.assignee?.fullName || 'Unassigned' }}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Lead</h3>
+          <dl>
+            <div><dt>Lead Number</dt><dd>{{ selectedFollowUp()?.lead?.leadNumber }}</dd></div>
+            <div><dt>Contact</dt><dd>{{ selectedFollowUp()?.lead?.customerName || 'Not set' }}</dd></div>
+            <div><dt>Company</dt><dd>{{ selectedFollowUp()?.lead?.customerCompany || 'Not set' }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ selectedFollowUp()?.lead?.customerPhone || 'Not set' }}</dd></div>
+            <div><dt>Value</dt><dd>{{ formatMoney(selectedFollowUp()?.lead?.expectedValue ?? 0) }}</dd></div>
+          </dl>
+        </section>
+      </div>
+      <section class="notes-section">
+        <h3>Notes</h3>
+        <p>{{ selectedFollowUp()?.notes || 'No notes recorded.' }}</p>
+      </section>
+      <footer>
+        @if (selectedFollowUp()?.status !== 'completed' && selectedFollowUp()?.status !== 'cancelled') {
+          <button type="button" class="secondary-action" (click)="cancelFollowUp(selectedFollowUp()!)">Cancel Activity</button>
+          <button type="button" class="primary-action" (click)="completeFollowUp(selectedFollowUp()!)">Mark Complete</button>
+        }
+        <button type="button" class="secondary-action" (click)="openEditForm(selectedFollowUp()!)">Edit</button>
+      </footer>
+    </article>
+  </section>
+}
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal form-modal" [formGroup]="followUpForm" (ngSubmit)="saveFollowUp()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create activity' : 'Edit activity' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Follow-Up' : selectedFollowUp()?.subject }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      @if (formError()) { <p class="error-banner" role="alert">{{ formError() }}</p> }
+      <div class="form-grid">
+        <label class="wide">
+          Lead
+          <select formControlName="leadId">
+            <option [ngValue]="0">Select lead</option>
+            @for (lead of options()?.leads ?? []; track lead.id) {
+              <option [ngValue]="lead.id">{{ lead.leadNumber }} / {{ lead.customerCompany || lead.customerName || 'Lead' }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Type
+          <select formControlName="followUpType">
+            @for (type of options()?.types ?? []; track type) {
+              <option [value]="type">{{ label(type) }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Status
+          <select formControlName="status">
+            @for (statusOption of options()?.statuses ?? []; track statusOption) {
+              <option [value]="statusOption">{{ label(statusOption) }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Scheduled at
+          <input type="datetime-local" formControlName="scheduledAt">
+        </label>
+        <label>
+          Completed at
+          <input type="datetime-local" formControlName="completedAt">
+        </label>
+        <label>
+          Assigned to
+          <select formControlName="assignedTo">
+            <option [ngValue]="0">Unassigned</option>
+            @for (user of options()?.assignees ?? []; track user.id) {
+              <option [ngValue]="user.id">{{ user.fullName }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Next follow-up date
+          <input type="date" formControlName="nextFollowUpDate">
+        </label>
+        <label class="wide">
+          Subject
+          <input type="text" formControlName="subject" maxlength="255">
+        </label>
+        <label class="wide">
+          Notes
+          <textarea rows="4" formControlName="notes"></textarea>
+        </label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active follow-up</label>
+      </div>
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save Activity' }}</button>
+      </footer>
+    </form>
+  </section>
+}

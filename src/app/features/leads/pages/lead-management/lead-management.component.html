@@ -1,0 +1,254 @@
+<main class="lead-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>CRM / <strong>Leads</strong></nav>
+      <h1>Leads / CRM Pipeline</h1>
+      <div class="summary-line">
+        <span>Total Lead Value: <strong>{{ formatMoney(metrics()?.totalLeadValue ?? 0) }}</strong></span>
+        <span>Active Leads: <strong>{{ metrics()?.activeLeads ?? 0 }}</strong></span>
+      </div>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">add</span>
+      New Lead
+    </button>
+  </div>
+
+  <section class="metric-grid">
+    <article><span>Total Lead Value</span><strong>{{ formatMoney(metrics()?.totalLeadValue ?? 0) }}</strong></article>
+    <article><span>Conversion Rate</span><strong>{{ metrics()?.conversionRate ?? 0 }}%</strong></article>
+    <article><span>Active Leads</span><strong>{{ metrics()?.activeLeads ?? 0 }}</strong></article>
+    <article class="risk"><span>Stale Leads</span><strong>{{ metrics()?.staleLeads ?? 0 }}</strong></article>
+  </section>
+
+  <section class="filter-card">
+    <div class="view-toggle">
+      <button type="button" [class.active]="viewMode() === 'pipeline'" (click)="setViewMode('pipeline')">
+        <span class="material-symbols-outlined">view_kanban</span> Pipeline
+      </button>
+      <button type="button" [class.active]="viewMode() === 'table'" (click)="setViewMode('table')">
+        <span class="material-symbols-outlined">table_rows</span> Table
+      </button>
+    </div>
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search leads..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+    <select #statusSelect (change)="applyStatus(statusSelect.value)">
+      <option value="all">All statuses</option>
+      @for (status of options()?.statuses ?? []; track status) {
+        <option [value]="status">{{ label(status) }}</option>
+      }
+    </select>
+    <select #sourceSelect (change)="applySource(sourceSelect.value)">
+      <option value="all">All sources</option>
+      @for (source of options()?.sources ?? []; track source) {
+        <option [value]="source">{{ label(source) }}</option>
+      }
+    </select>
+    <select #assigneeSelect (change)="applyAssignee(assigneeSelect.value)">
+      <option value="0">All reps</option>
+      @for (user of options()?.assignees ?? []; track user.id) {
+        <option [value]="user.id">{{ user.fullName }}</option>
+      }
+    </select>
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  @if (errorMessage()) {
+    <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (viewMode() === 'pipeline') {
+    <section class="pipeline-board">
+      @for (stage of pipeline(); track stage.status) {
+        <article class="pipeline-stage">
+          <header>
+            <h2><span></span>{{ stageTitle(stage.status) }} <small>({{ stage.leadCount }})</small></h2>
+            <strong>{{ formatMoney(stage.expectedValue) }}</strong>
+          </header>
+          <div class="lead-card-list">
+            @if (isLoading()) {
+              <p class="empty-card">Loading leads...</p>
+            } @else if (stage.leads.length === 0) {
+              <p class="empty-card">No leads.</p>
+            } @else {
+              @for (lead of stage.leads; track lead.id) {
+                <button type="button" class="lead-card" [class.high]="lead.priority === 'high'" (click)="openDetails(lead)">
+                  <span class="priority" [class.high]="lead.priority === 'high'" [class.low]="lead.priority === 'low'">{{ label(lead.priority) }}</span>
+                  <strong>{{ lead.customerCompany || lead.customerName || lead.leadNumber }}</strong>
+                  <small>{{ lead.customerName || 'No contact' }} / {{ label(lead.source) }}</small>
+                  <footer>
+                    <span>{{ formatMoney(lead.expectedValue) }}</span>
+                    <span>{{ lead.assignee?.fullName || 'Unassigned' }}</span>
+                  </footer>
+                </button>
+              }
+            }
+          </div>
+        </article>
+      }
+    </section>
+  } @else {
+    <section class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Lead</th><th>Source</th><th>Priority</th><th>Status</th><th>Assigned To</th><th class="numeric">Value</th><th>Close Date</th><th class="actions-cell">Actions</th></tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="8" class="empty-cell">Loading leads...</td></tr>
+            } @else if (leads().length === 0) {
+              <tr><td colspan="8" class="empty-cell">No leads found.</td></tr>
+            } @else {
+              @for (lead of leads(); track lead.id) {
+                <tr class="clickable-row" (click)="openDetails(lead)">
+                  <td><strong>{{ lead.customerCompany || lead.customerName || lead.leadNumber }}</strong><small>{{ lead.leadNumber }}</small></td>
+                  <td>{{ label(lead.source) }}</td>
+                  <td><span class="priority" [class.high]="lead.priority === 'high'" [class.low]="lead.priority === 'low'">{{ label(lead.priority) }}</span></td>
+                  <td>{{ label(lead.status) }}</td>
+                  <td>{{ lead.assignee?.fullName || 'Unassigned' }}</td>
+                  <td class="numeric mono">{{ formatMoney(lead.expectedValue) }}</td>
+                  <td>{{ formatLeadDate(lead.expectedCloseDate) }}</td>
+                  <td class="actions-cell">
+                    @if (lead.quotation) {
+                      <button type="button" title="Open quotation" (click)="openQuotation(lead, $event)"><span class="material-symbols-outlined">request_quote</span></button>
+                    } @else {
+                      <button type="button" title="Create quotation" [disabled]="convertingLeadId() === lead.id" (click)="convertToQuotation(lead, $event)"><span class="material-symbols-outlined">post_add</span></button>
+                    }
+                    <button type="button" title="Add follow-up" (click)="openFollowUpForm(lead, $event)"><span class="material-symbols-outlined">event_repeat</span></button>
+                    <button type="button" title="Edit lead" (click)="openEditForm(lead, $event)"><span class="material-symbols-outlined">edit</span></button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+        <label>Rows: <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label>
+        <div class="pager">
+          <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1"><span class="material-symbols-outlined">chevron_left</span></button>
+          <span>{{ page() }} of {{ totalPages() }}</span>
+          <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()"><span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+      </footer>
+    </section>
+  }
+</main>
+
+@if (selectedLead() && !isFormOpen() && !isFollowUpOpen()) {
+  <section class="modal-backdrop">
+    <article class="modal detail-modal">
+      <header>
+        <div><p>Lead profile</p><h2>{{ selectedLead()?.customerCompany || selectedLead()?.customerName }}</h2></div>
+        <button type="button" class="icon-close" (click)="closeDetails()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <div class="detail-grid">
+        <section>
+          <h3>Lead Details</h3>
+          <dl>
+            <div><dt>Lead Number</dt><dd>{{ selectedLead()?.leadNumber }}</dd></div>
+            <div><dt>Status</dt><dd>{{ label(selectedLead()?.status) }}</dd></div>
+            <div><dt>Priority</dt><dd>{{ label(selectedLead()?.priority) }}</dd></div>
+            <div><dt>Expected Value</dt><dd>{{ formatMoney(selectedLead()?.expectedValue ?? 0) }}</dd></div>
+            <div><dt>Assigned To</dt><dd>{{ selectedLead()?.assignee?.fullName || 'Unassigned' }}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Contact</h3>
+          <dl>
+            <div><dt>Name</dt><dd>{{ selectedLead()?.customerName || 'Not set' }}</dd></div>
+            <div><dt>Email</dt><dd>{{ selectedLead()?.customerEmail || 'Not set' }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ selectedLead()?.customerPhone || 'Not set' }}</dd></div>
+            <div><dt>Company</dt><dd>{{ selectedLead()?.customerCompany || 'Not set' }}</dd></div>
+          </dl>
+        </section>
+      </div>
+      <section class="follow-up-section">
+        <div class="section-head"><h3>Follow-ups</h3><button type="button" class="secondary-action" (click)="openFollowUpForm(selectedLead()!)">Add Follow-up</button></div>
+        @if ((selectedLead()?.followUps ?? []).length === 0) {
+          <p class="empty-cell">No follow-ups recorded.</p>
+        } @else {
+          @for (followUp of selectedLead()?.followUps ?? []; track followUp.id) {
+            <div class="follow-row">
+              <strong>{{ label(followUp.followUpType) }} / {{ label(followUp.status) }}</strong>
+              <span>{{ formatLeadDate(followUp.scheduledAt) }}</span>
+              <p>{{ followUp.subject || followUp.notes || 'No notes' }}</p>
+            </div>
+          }
+        }
+      </section>
+      <footer>
+        @if (selectedLead()?.quotation) {
+          <button type="button" class="primary-action" (click)="openQuotation(selectedLead()!)">
+            <span class="material-symbols-outlined">request_quote</span>
+            Open Quotation
+          </button>
+        } @else {
+          <button type="button" class="primary-action" [disabled]="convertingLeadId() === selectedLead()?.id" (click)="convertToQuotation(selectedLead()!)">
+            <span class="material-symbols-outlined">post_add</span>
+            {{ convertingLeadId() === selectedLead()?.id ? 'Creating...' : 'Create Quotation' }}
+          </button>
+        }
+        <button type="button" class="secondary-action" (click)="openEditForm(selectedLead()!)">Edit</button>
+      </footer>
+    </article>
+  </section>
+}
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="leadForm" (ngSubmit)="saveLead()" novalidate>
+      <header>
+        <div><p>{{ formMode() === 'create' ? 'Create lead' : 'Edit lead' }}</p><h2>{{ formMode() === 'create' ? 'New Lead' : selectedLead()?.leadNumber }}</h2></div>
+        <button type="button" class="icon-close" (click)="closeForm()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      @if (formError()) { <p class="error-banner" role="alert">{{ formError() }}</p> }
+      <div class="form-grid">
+        <label>Existing customer <select formControlName="customerId"><option [ngValue]="0">New lead contact</option>@for (customer of options()?.customers ?? []; track customer.id) { <option [ngValue]="customer.id">{{ customer.name }} ({{ customer.customerCode }})</option> }</select></label>
+        <label>Contact name <input type="text" formControlName="customerName"></label>
+        <label>Email <input type="email" formControlName="customerEmail"></label>
+        <label>Phone <input type="tel" formControlName="customerPhone"></label>
+        <label>Company <input type="text" formControlName="customerCompany"></label>
+        <label>Source <select formControlName="source"><option value="">Not set</option>@for (source of options()?.sources ?? []; track source) { <option [value]="source">{{ label(source) }}</option> }</select></label>
+        <label>Priority <select formControlName="priority">@for (priority of options()?.priorities ?? []; track priority) { <option [value]="priority">{{ label(priority) }}</option> }</select></label>
+        <label>Status <select formControlName="status">@for (status of options()?.statuses ?? []; track status) { <option [value]="status">{{ label(status) }}</option> }</select></label>
+        <label>Assigned to <select formControlName="assignedTo"><option [ngValue]="0">Unassigned</option>@for (user of options()?.assignees ?? []; track user.id) { <option [ngValue]="user.id">{{ user.fullName }}</option> }</select></label>
+        <label>Expected value <input type="number" min="0" formControlName="expectedValue"></label>
+        <label>Expected close date <input type="date" formControlName="expectedCloseDate"></label>
+        <label class="wide">Notes <textarea rows="3" formControlName="notes"></textarea></label>
+        <label class="wide">Lost reason <textarea rows="2" formControlName="lostReason"></textarea></label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active lead</label>
+      </div>
+      <footer><button type="button" class="secondary-action" (click)="closeForm()">Cancel</button><button type="submit" class="primary-action" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save Lead' }}</button></footer>
+    </form>
+  </section>
+}
+
+@if (isFollowUpOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal follow-modal" [formGroup]="followUpForm" (ngSubmit)="saveFollowUp()" novalidate>
+      <header>
+        <div><p>Create follow-up</p><h2>{{ selectedLead()?.customerCompany || selectedLead()?.customerName }}</h2></div>
+        <button type="button" class="icon-close" (click)="closeFollowUpForm()"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      @if (followUpError()) { <p class="error-banner" role="alert">{{ followUpError() }}</p> }
+      <div class="form-grid">
+        <label>Type <select formControlName="followUpType">@for (type of options()?.followUpTypes ?? []; track type) { <option [value]="type">{{ label(type) }}</option> }</select></label>
+        <label>Status <select formControlName="status">@for (status of options()?.followUpStatuses ?? []; track status) { <option [value]="status">{{ label(status) }}</option> }</select></label>
+        <label>Scheduled at <input type="datetime-local" formControlName="scheduledAt"></label>
+        <label>Assigned to <select formControlName="assignedTo"><option [ngValue]="0">Unassigned</option>@for (user of options()?.assignees ?? []; track user.id) { <option [ngValue]="user.id">{{ user.fullName }}</option> }</select></label>
+        <label class="wide">Subject <input type="text" formControlName="subject"></label>
+        <label>Next follow-up date <input type="date" formControlName="nextFollowUpDate"></label>
+        <label class="wide">Notes <textarea rows="3" formControlName="notes"></textarea></label>
+      </div>
+      <footer><button type="button" class="secondary-action" (click)="closeFollowUpForm()">Cancel</button><button type="submit" class="primary-action" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save Follow-up' }}</button></footer>
+    </form>
+  </section>
+}

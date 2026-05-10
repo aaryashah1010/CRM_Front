@@ -1,0 +1,252 @@
+<main class="profile-page">
+  <button class="back-link" type="button" (click)="backToDirectory()">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Employee Directory
+  </button>
+
+  @if (errorMessage()) {
+    <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <section class="empty-state">Loading employee profile...</section>
+  } @else {
+    @if (employee(); as employee) {
+      <section class="profile-hero">
+      <div class="avatar-large">{{ initials(employee) }}</div>
+      <div class="hero-copy">
+        <div class="status-line">
+          <span class="code">{{ employee.employeeCode }}</span>
+          <span class="status-pill" [class.active]="employee.isActive">
+            {{ employee.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <h1>{{ employee.fullName }}</h1>
+        <p>{{ employee.designation || 'Designation not set' }}</p>
+        <div class="meta-row">
+          <span><span class="material-symbols-outlined">business</span>{{ employee.department?.name || 'Unassigned' }}</span>
+          <span><span class="material-symbols-outlined">location_on</span>{{ displayValue(employee.city || employee.state) }}</span>
+          <span><span class="material-symbols-outlined">mail</span>{{ displayValue(employee.email) }}</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="secondary-action" type="button" (click)="toggleActive()" [disabled]="isSaving()">
+          <span class="material-symbols-outlined">{{ employee.isActive ? 'person_off' : 'person_check' }}</span>
+          {{ employee.isActive ? 'Deactivate' : 'Activate' }}
+        </button>
+        <button class="primary-action" type="button" (click)="openEditForm()">
+          <span class="material-symbols-outlined">edit</span>
+          Edit Profile
+        </button>
+      </div>
+      </section>
+
+      <section class="profile-grid">
+      <article class="info-card">
+        <h2>General Information</h2>
+        <dl>
+          <div><dt>Employee Code</dt><dd>{{ employee.employeeCode }}</dd></div>
+          <div><dt>Full Name</dt><dd>{{ employee.fullName }}</dd></div>
+          <div><dt>Date of Birth</dt><dd>{{ formatDate(employee.dateOfBirth) }}</dd></div>
+          <div><dt>Gender</dt><dd>{{ displayValue(employee.gender) }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="info-card">
+        <h2>Contact & Location</h2>
+        <dl>
+          <div><dt>Email</dt><dd>{{ displayValue(employee.email) }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ displayValue(employee.phone) }}</dd></div>
+          <div><dt>Address</dt><dd>{{ displayValue(employee.address) }}</dd></div>
+          <div><dt>City / State</dt><dd>{{ displayValue(employee.city) }} / {{ displayValue(employee.state) }}</dd></div>
+          <div><dt>Pincode</dt><dd>{{ displayValue(employee.pincode) }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="info-card">
+        <h2>Current Assignment</h2>
+        <dl>
+          <div><dt>Department</dt><dd>{{ employee.department?.name || 'Unassigned' }}</dd></div>
+          <div><dt>Designation</dt><dd>{{ displayValue(employee.designation) }}</dd></div>
+          <div><dt>Joining Date</dt><dd>{{ formatDate(employee.dateOfJoining) }}</dd></div>
+          <div><dt>Linked User</dt><dd>{{ employee.user?.username || 'Not linked' }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="info-card">
+        <h2>Emergency Contact</h2>
+        <dl>
+          <div><dt>Name</dt><dd>{{ displayValue(employee.emergencyContactName) }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ displayValue(employee.emergencyContactPhone) }}</dd></div>
+          <div><dt>Relation</dt><dd>{{ displayValue(employee.emergencyContactRelation) }}</dd></div>
+        </dl>
+      </article>
+
+      <article class="info-card wide">
+        <h2>Bank Details</h2>
+        <dl class="bank-grid">
+          <div><dt>Bank Name</dt><dd>{{ displayValue(employee.bankName) }}</dd></div>
+          <div><dt>Account Number</dt><dd>{{ maskAccount(employee.bankAccountNumber) }}</dd></div>
+          <div><dt>IFSC Code</dt><dd>{{ displayValue(employee.bankIfscCode) }}</dd></div>
+          <div><dt>Branch</dt><dd>{{ displayValue(employee.bankBranch) }}</dd></div>
+        </dl>
+      </article>
+      </section>
+    } @else {
+      <section class="empty-state">Employee profile was not found.</section>
+    }
+  }
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="profileForm" (ngSubmit)="saveEmployee()" novalidate>
+      <header>
+        <div>
+          <p>Edit employee</p>
+          <h2>{{ employee()?.fullName }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>
+          Employee code
+          <input type="text" formControlName="employeeCode">
+          @if (profileForm.controls.employeeCode.touched && profileForm.controls.employeeCode.errors) {
+            <span class="field-error">Employee code is required</span>
+          }
+        </label>
+
+        <label>
+          Full name
+          <input type="text" formControlName="fullName">
+          @if (profileForm.controls.fullName.touched && profileForm.controls.fullName.errors) {
+            <span class="field-error">Full name is required</span>
+          }
+        </label>
+
+        <label>
+          Department
+          <select formControlName="departmentId">
+            <option [ngValue]="0">Unassigned</option>
+            @for (department of departments(); track department.id) {
+              <option [ngValue]="department.id">{{ department.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Designation
+          <input type="text" formControlName="designation">
+        </label>
+
+        <label>
+          Email
+          <input type="email" formControlName="email">
+          @if (profileForm.controls.email.touched && profileForm.controls.email.errors) {
+            <span class="field-error">Enter a valid email address</span>
+          }
+        </label>
+
+        <label>
+          Phone
+          <input type="tel" formControlName="phone">
+        </label>
+
+        <label>
+          Joining date
+          <input type="date" formControlName="dateOfJoining">
+        </label>
+
+        <label>
+          Date of birth
+          <input type="date" formControlName="dateOfBirth">
+        </label>
+
+        <label>
+          Gender
+          <select formControlName="gender">
+            <option value="">Not set</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+
+        <label>
+          City
+          <input type="text" formControlName="city">
+        </label>
+
+        <label class="wide">
+          Address
+          <input type="text" formControlName="address">
+        </label>
+
+        <label>
+          State
+          <input type="text" formControlName="state">
+        </label>
+
+        <label>
+          Pincode
+          <input type="text" formControlName="pincode">
+        </label>
+
+        <label>
+          Bank name
+          <input type="text" formControlName="bankName">
+        </label>
+
+        <label>
+          Account number
+          <input type="text" formControlName="bankAccountNumber">
+        </label>
+
+        <label>
+          IFSC code
+          <input type="text" formControlName="bankIfscCode">
+        </label>
+
+        <label>
+          Bank branch
+          <input type="text" formControlName="bankBranch">
+        </label>
+
+        <label>
+          Emergency contact
+          <input type="text" formControlName="emergencyContactName">
+        </label>
+
+        <label>
+          Emergency phone
+          <input type="tel" formControlName="emergencyContactPhone">
+        </label>
+
+        <label>
+          Relation
+          <input type="text" formControlName="emergencyContactRelation">
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive">
+          Active employee
+        </label>
+      </div>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Employee' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

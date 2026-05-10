@@ -1,0 +1,332 @@
+<main class="payments-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Procurement / <strong>Vendor Payments</strong></nav>
+      <h1>Vendor Payments</h1>
+      <p>Record outgoing payments to vendors against purchase orders or goods received notes.</p>
+    </div>
+    <button class="primary-action" type="button" (click)="openForm()">
+      <span class="material-symbols-outlined">payments</span>
+      Record Payment
+    </button>
+  </div>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search payment #, vendor, PO, GRN..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+
+    <select #vendorFilter (change)="applyVendorFilter(vendorFilter.value)">
+      <option value="">All vendors</option>
+      @for (vendor of vendorOptions(); track vendor.id) {
+        <option [value]="vendor.id">{{ vendor.vendorCode }} — {{ vendor.name }}</option>
+      }
+    </select>
+
+    <select #statusSelect (change)="applyStatus(statusSelect.value)">
+      @for (option of statusOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+
+    <input #fromDateInput type="date" aria-label="From payment date" (change)="applyFromDate(fromDateInput.value)">
+    <input #toDateInput type="date" aria-label="To payment date" (change)="applyToDate(toDateInput.value)">
+
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    @if (successMessage()) {
+      <p class="success-banner" role="status">
+        {{ successMessage() }}
+        <button type="button" class="banner-dismiss" (click)="dismissSuccess()" aria-label="Dismiss">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </p>
+    }
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">
+        {{ errorMessage() }}
+        <button type="button" class="banner-dismiss" (click)="dismissError()" aria-label="Dismiss">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Payment #</th>
+            <th>Vendor</th>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Reference</th>
+            <th>Linked PO / GRN</th>
+            <th class="numeric">Amount</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="9" class="empty-cell">Loading payments...</td></tr>
+          } @else if (payments().length === 0) {
+            <tr><td colspan="9" class="empty-cell">No payments recorded yet.</td></tr>
+          } @else {
+            @for (payment of payments(); track payment.id) {
+              <tr [class.dim-row]="payment.status !== 'completed'">
+                <td class="mono"><strong>{{ payment.paymentNumber }}</strong></td>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ vendorAvatar(payment) }}</span>
+                    <div>
+                      <strong>{{ payment.vendor?.name || 'Vendor' }}</strong>
+                      <small>{{ payment.vendor?.vendorCode || '—' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ formatDate(payment.paymentDate) }}</td>
+                <td>{{ modeLabel(payment.paymentMode) }}</td>
+                <td>
+                  @if (payment.transactionReference) {
+                    <span class="mono">{{ payment.transactionReference }}</span>
+                  } @else if (payment.chequeNumber) {
+                    <span class="mono">Chq #{{ payment.chequeNumber }}</span>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                  @if (payment.bankName) {
+                    <small class="muted">{{ payment.bankName }}</small>
+                  }
+                </td>
+                <td>
+                  @if (payment.purchaseOrder) {
+                    <span class="mono">{{ payment.purchaseOrder.poNumber }}</span>
+                  }
+                  @if (payment.inward) {
+                    <small class="muted mono">GRN {{ payment.inward.inwardNumber }}</small>
+                  }
+                  @if (!payment.purchaseOrder && !payment.inward) {
+                    <span class="muted">General</span>
+                  }
+                </td>
+                <td class="numeric mono"><strong>{{ formatMoney(payment.amount) }}</strong></td>
+                <td>
+                  <span class="status-pill" [attr.data-tone]="statusTone(payment.status)">
+                    {{ statusLabel(payment.status) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  @if (payment.status === 'completed') {
+                    <button type="button" title="Reverse payment" [disabled]="actionPaymentId() === payment.id" (click)="reverse(payment, $event)">
+                      <span class="material-symbols-outlined">undo</span>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <span class="muted">Completed total on this page: <strong>{{ formatMoney(totalCompleted()) }}</strong></span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <article class="modal payment-modal">
+      <header>
+        <div>
+          <p>Record vendor payment</p>
+          <h2>New Payment</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>
+          Vendor
+          <select [value]="form().vendorId" (change)="selectVendor($any($event.target).value)" required>
+            <option [value]="0">Select vendor</option>
+            @for (vendor of vendorOptions(); track vendor.id) {
+              <option [value]="vendor.id">{{ vendor.vendorCode }} — {{ vendor.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Linked purchase order
+          <select [value]="form().purchaseOrderId" (change)="selectPurchaseOrder($any($event.target).value)" [disabled]="form().vendorId === 0">
+            <option [value]="0">General vendor payment</option>
+            @for (po of purchaseOrderOptions(); track po.id) {
+              <option [value]="po.id">{{ po.poNumber }} — {{ formatMoney(po.totalAmount) }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Linked GRN / Inward
+          <select
+            [value]="form().inwardId"
+            (change)="selectInward($any($event.target).value)"
+            [disabled]="form().vendorId === 0 || isLoadingInwards()"
+          >
+            <option [value]="0">{{ isLoadingInwards() ? 'Loading GRNs...' : 'No specific GRN' }}</option>
+            @for (inward of payableInwardOptions(); track inward.id) {
+              <option [value]="inward.id">{{ inward.inwardNumber }} - {{ formatMoney(inward.outstandingAmount) }} due</option>
+            }
+          </select>
+        </label>
+        <label>
+          Payment date
+          <input
+            type="date"
+            required
+            [value]="form().paymentDate"
+            (change)="updateField('paymentDate', $any($event.target).value)"
+          >
+        </label>
+        <label>
+          Payment mode
+          <select [value]="form().paymentMode" (change)="selectPaymentMode($any($event.target).value)" required>
+            @for (option of paymentModeOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Amount (₹)
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [value]="form().amount"
+            required
+            (input)="setAmount($any($event.target).value)"
+          >
+        </label>
+        <label>
+          Bank name
+          <input
+            type="text"
+            maxlength="100"
+            placeholder="Optional"
+            [value]="form().bankName"
+            (input)="updateField('bankName', $any($event.target).value)"
+          >
+        </label>
+        <label>
+          Cheque number
+          <input
+            type="text"
+            maxlength="50"
+            [placeholder]="chequeRequired() ? 'Required for cheque' : 'Optional'"
+            [value]="form().chequeNumber"
+            [required]="chequeRequired()"
+            (input)="updateField('chequeNumber', $any($event.target).value)"
+          >
+        </label>
+        <label>
+          Transaction reference
+          <input
+            type="text"
+            maxlength="100"
+            [placeholder]="txnRefRequired() ? 'Required for NEFT / RTGS / UPI / bank transfer' : 'Optional'"
+            [value]="form().transactionReference"
+            [required]="txnRefRequired()"
+            (input)="updateField('transactionReference', $any($event.target).value)"
+          >
+        </label>
+        <label class="wide">
+          Notes
+          <input
+            type="text"
+            maxlength="4000"
+            placeholder="Optional"
+            [value]="form().notes"
+            (input)="updateField('notes', $any($event.target).value)"
+          >
+        </label>
+      </div>
+
+      <section class="payable-strip" [attr.data-loading]="isLoadingPayable() ? 'true' : null">
+        @if (form().vendorId === 0) {
+          <span class="muted">Select a vendor to view outstanding payable.</span>
+        } @else {
+          @if (payable(); as p) {
+            <div class="payable-grid">
+              <div>
+                <span>Total payable</span>
+                <strong>{{ formatMoney(p.totalPayable) }}</strong>
+              </div>
+              <div>
+                <span>Total paid</span>
+                <strong>{{ formatMoney(p.totalPaid) }}</strong>
+              </div>
+              <div class="highlight">
+                <span>Outstanding</span>
+                <strong>{{ formatMoney(p.outstandingAmount) }}</strong>
+              </div>
+              <button type="button" class="secondary-action" [disabled]="p.outstandingAmount <= 0" (click)="fillOutstanding()">
+                Fill outstanding
+              </button>
+            </div>
+            @if (p.scope === 'purchase_order') {
+              <small class="muted">Outstanding shown for the selected purchase order.</small>
+            } @else if (p.scope === 'inward') {
+              <small class="muted">Outstanding shown for the selected GRN.</small>
+            } @else {
+              <small class="muted">Vendor-level outstanding across all open POs.</small>
+            }
+          } @else {
+            <span class="muted">{{ isLoadingPayable() ? 'Loading payable...' : 'Outstanding payable unavailable.' }}</span>
+          }
+        }
+      </section>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button
+          type="button"
+          class="primary-action"
+          [disabled]="isSaving() || form().vendorId === 0 || form().amount <= 0"
+          (click)="submit()"
+        >
+          <span class="material-symbols-outlined">payments</span>
+          {{ isSaving() ? 'Recording...' : 'Record Payment' }}
+        </button>
+      </footer>
+    </article>
+  </section>
+}

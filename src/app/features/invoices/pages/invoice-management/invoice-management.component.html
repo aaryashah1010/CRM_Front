@@ -1,0 +1,487 @@
+<main class="invoice-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Finance / <strong>Invoices</strong></nav>
+      <h1>Invoice Management</h1>
+      <p>Track receivables, invoice status, due dates, and invoice line items.</p>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">add</span>
+      New Invoice
+    </button>
+  </div>
+
+  <section class="metrics-grid" aria-label="Invoice metrics">
+    <article>
+      <p>Total Receivables</p>
+      <strong>{{ formatMoney(metrics()?.totalReceivables ?? 0) }}</strong>
+    </article>
+    <article>
+      <p>Overdue</p>
+      <strong class="danger">{{ formatMoney(metrics()?.overdueAmount ?? 0) }}</strong>
+    </article>
+    <article>
+      <p>Paid MTD</p>
+      <strong>{{ formatMoney(metrics()?.paidMtd ?? 0) }}</strong>
+    </article>
+    <article>
+      <p>Drafts</p>
+      <strong>{{ metrics()?.draftCount ?? 0 }}</strong>
+    </article>
+  </section>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search invoices, customers..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+
+    <select #statusSelect (change)="applyStatusFilter(statusSelect.value)">
+      @for (option of statusOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+
+    <input #fromDateInput type="date" aria-label="From invoice date" (change)="applyFromDate(fromDateInput.value)">
+    <input #toDateInput type="date" aria-label="To invoice date" (change)="applyToDate(toDateInput.value)">
+
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice #</th>
+            <th>Customer</th>
+            <th>Invoice Date</th>
+            <th>Due Date</th>
+            <th class="numeric">Total Amount</th>
+            <th class="numeric">Balance Due</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="8" class="empty-cell">Loading invoices...</td></tr>
+          } @else if (invoices().length === 0) {
+            <tr><td colspan="8" class="empty-cell">No invoices found.</td></tr>
+          } @else {
+            @for (invoice of invoices(); track invoice.id) {
+              <tr class="clickable-row" (click)="viewInvoice(invoice.id)">
+                <td class="mono"><strong>{{ invoice.invoiceNumber }}</strong></td>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(invoice) }}</span>
+                    <div>
+                      <strong>{{ invoice.customer?.name || 'Customer not set' }}</strong>
+                      <small>{{ invoice.customer?.customerCode || invoice.salesOrderNumber || 'No reference' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ formatDate(invoice.invoiceDate) }}</td>
+                <td class="mono" [class.overdue]="effectiveStatus(invoice) === 'overdue'">
+                  {{ formatDate(invoice.dueDate) }}
+                </td>
+                <td class="numeric mono">{{ formatMoney(invoice.totalAmount) }}</td>
+                <td class="numeric mono" [class.overdue]="effectiveStatus(invoice) === 'overdue'">
+                  {{ formatMoney(invoice.outstandingAmount) }}
+                </td>
+                <td>
+                  <span class="status-pill" [attr.data-tone]="statusTone(effectiveStatus(invoice))">
+                    {{ statusLabel(effectiveStatus(invoice)) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="View invoice" (click)="$event.stopPropagation(); viewInvoice(invoice.id)">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                  @if (canEdit(invoice)) {
+                    <button type="button" title="Edit invoice" (click)="openEditForm(invoice, $event)">
+                      <span class="material-symbols-outlined">edit</span>
+                    </button>
+                  }
+                  @if (canIssue(invoice)) {
+                    <button type="button" title="Issue invoice" [disabled]="actionInvoiceId() === invoice.id" (click)="issueInvoice(invoice, $event)">
+                      <span class="material-symbols-outlined">send</span>
+                    </button>
+                  }
+                  @if (canRecordReceipt(invoice)) {
+                    <button type="button" title="Record receipt" [disabled]="isRecordingReceipt()" (click)="openReceiptForm(invoice, $event)">
+                      <span class="material-symbols-outlined">payments</span>
+                    </button>
+                  }
+                  @if (canCancel(invoice)) {
+                    <button type="button" title="Cancel invoice" [disabled]="actionInvoiceId() === invoice.id" (click)="cancelInvoice(invoice, $event)">
+                      <span class="material-symbols-outlined">block</span>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal invoice-modal" [formGroup]="invoiceForm" (ngSubmit)="saveInvoice()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create invoice' : 'Edit invoice' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Invoice' : selectedInvoice()?.invoiceNumber }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="form-grid">
+        <label>
+          Customer
+          <select formControlName="customerId" (change)="applySelectedCustomer()">
+            <option [ngValue]="0">Select customer</option>
+            @for (customer of customers(); track customer.id) {
+              <option [ngValue]="customer.id">{{ customer.customerCode }} - {{ customer.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Payment term
+          <select formControlName="paymentTermId" (change)="applySelectedPaymentTerm()">
+            <option [ngValue]="0">Not set</option>
+            @for (term of paymentTerms(); track term.id) {
+              <option [ngValue]="term.id">{{ term.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Invoice date <input type="date" formControlName="invoiceDate" (change)="applySelectedPaymentTerm()"></label>
+        <label>Due date <input type="date" formControlName="dueDate"></label>
+        <label>Customer GST <input type="text" formControlName="customerGstSnapshot" maxlength="15"></label>
+        <label class="wide">Notes <input type="text" formControlName="notes"></label>
+        <label class="wide">Billing address <textarea formControlName="billingAddress" rows="3"></textarea></label>
+        <label class="wide">Shipping address <textarea formControlName="shippingAddress" rows="3"></textarea></label>
+      </div>
+
+      <section class="items-section" formArrayName="items">
+        <div class="items-header">
+          <div>
+            <p>Invoice items</p>
+            <strong>{{ lineItems.length }} line item(s)</strong>
+          </div>
+          <button class="secondary-action" type="button" (click)="addItem()">
+            <span class="material-symbols-outlined">add</span>
+            Add Line
+          </button>
+        </div>
+
+        @for (itemGroup of lineItems.controls; track itemGroup; let idx = $index) {
+          <div class="line-item-grid" [formGroupName]="idx">
+            <label class="product-select">
+              Product
+              <select formControlName="productId" (change)="applySelectedProduct(idx)">
+                <option [ngValue]="0">Manual line</option>
+                @for (product of products(); track product.id) {
+                  <option [ngValue]="product.id">{{ product.sku }} - {{ product.name }}</option>
+                }
+              </select>
+            </label>
+            <label class="product-name-field">
+              Product name
+              <input type="text" formControlName="productNameSnapshot">
+            </label>
+            <label class="sku-field">
+              SKU
+              <input type="text" formControlName="skuSnapshot">
+            </label>
+            <label class="hsn-field">
+              HSN/SAC
+              <input type="text" formControlName="hsnSacCode">
+            </label>
+            <label class="qty-field">
+              Qty
+              <input type="number" min="0.001" step="0.001" formControlName="quantity">
+            </label>
+            <label class="unit-field">
+              Unit
+              <input type="text" formControlName="unit">
+            </label>
+            <label class="price-field">
+              Unit price
+              <input type="number" min="0" step="0.01" formControlName="unitPrice">
+            </label>
+            <label class="discount-field">
+              Disc %
+              <input type="number" min="0" max="100" step="0.01" formControlName="discountPercent">
+            </label>
+            <label class="tax-field">
+              CGST %
+              <input type="number" min="0" max="100" step="0.01" formControlName="cgstRate">
+            </label>
+            <label class="tax-field">
+              SGST %
+              <input type="number" min="0" max="100" step="0.01" formControlName="sgstRate">
+            </label>
+            <label class="tax-field">
+              IGST %
+              <input type="number" min="0" max="100" step="0.01" formControlName="igstRate">
+            </label>
+            <div class="line-total">
+              <span>Line total</span>
+              <strong>{{ formatMoney(lineTotal(idx)) }}</strong>
+            </div>
+            <button class="remove-line" type="button" title="Remove line" (click)="removeItem(idx)">
+              <span class="material-symbols-outlined">delete</span>
+            </button>
+          </div>
+        }
+      </section>
+
+      <section class="totals-strip">
+        <span>Subtotal <strong>{{ formatMoney(formSubtotal()) }}</strong></span>
+        <span>Tax <strong>{{ formatMoney(formTax()) }}</strong></span>
+        <span>Total <strong>{{ formatMoney(formTotal()) }}</strong></span>
+      </section>
+
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Invoice' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}
+
+@if (isDetailOpen()) {
+  @if (selectedInvoice(); as invoice) {
+    <section class="modal-backdrop">
+      <article class="modal detail-modal">
+        <header>
+          <div>
+            <p>Invoice detail</p>
+            <h2>{{ invoice.invoiceNumber }}</h2>
+          </div>
+          <button type="button" class="icon-close" (click)="closeDetail()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="detail-summary">
+          <div>
+            <span>Customer</span>
+            <strong>{{ invoice.customer?.name || 'Not set' }}</strong>
+            <small>{{ invoice.customer?.customerCode || 'No customer code' }}</small>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong class="status-pill" [attr.data-tone]="statusTone(effectiveStatus(invoice))">
+              {{ statusLabel(effectiveStatus(invoice)) }}
+            </strong>
+          </div>
+          <div>
+            <span>Invoice date</span>
+            <strong>{{ formatDate(invoice.invoiceDate) }}</strong>
+          </div>
+          <div>
+            <span>Due date</span>
+            <strong>{{ formatDate(invoice.dueDate) }}</strong>
+          </div>
+          <div>
+            <span>Total amount</span>
+            <strong>{{ formatMoney(invoice.totalAmount) }}</strong>
+          </div>
+          <div>
+            <span>Balance due</span>
+            <strong>{{ formatMoney(invoice.outstandingAmount) }}</strong>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <section>
+            <h3>Addresses</h3>
+            <p><strong>Billing</strong><br>{{ invoice.billingAddress || 'Not set' }}</p>
+            <p><strong>Shipping</strong><br>{{ invoice.shippingAddress || 'Not set' }}</p>
+          </section>
+          <section>
+            <h3>Notes</h3>
+            <p>{{ invoice.notes || 'No notes recorded.' }}</p>
+          </section>
+        </div>
+
+        <div class="table-scroll detail-items">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th class="numeric">Unit Price</th>
+                <th class="numeric">Tax</th>
+                <th class="numeric">Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of invoice.items; track item.id) {
+                <tr>
+                  <td>
+                    <strong>{{ item.productNameSnapshot }}</strong>
+                    <small>{{ item.skuSnapshot || item.hsnSacCode || 'No SKU' }}</small>
+                  </td>
+                  <td class="mono">{{ item.quantity }} {{ item.unit }}</td>
+                  <td class="numeric mono">{{ formatMoney(item.unitPrice) }}</td>
+                  <td class="numeric mono">{{ formatMoney(item.taxAmount) }}</td>
+                  <td class="numeric mono">{{ formatMoney(item.lineTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer>
+          @if (canEdit(invoice)) {
+            <button type="button" class="secondary-action" (click)="closeDetail(); openEditForm(invoice)">
+              <span class="material-symbols-outlined">edit</span>
+              Edit Draft
+            </button>
+          }
+          @if (canIssue(invoice)) {
+            <button type="button" class="primary-action" [disabled]="actionInvoiceId() === invoice.id" (click)="issueInvoice(invoice, $event)">
+              <span class="material-symbols-outlined">send</span>
+              Issue Invoice
+            </button>
+          }
+          @if (canRecordReceipt(invoice)) {
+            <button type="button" class="primary-action" [disabled]="isRecordingReceipt()" (click)="openReceiptForm(invoice, $event)">
+              <span class="material-symbols-outlined">payments</span>
+              Record Receipt
+            </button>
+          }
+        </footer>
+      </article>
+    </section>
+  }
+}
+
+@if (isReceiptOpen()) {
+  @if (receiptInvoice(); as invoice) {
+    <section class="modal-backdrop">
+      <form class="modal receipt-modal" [formGroup]="receiptForm" (ngSubmit)="recordReceipt()" novalidate>
+        <header>
+          <div>
+            <p>Record receipt</p>
+            <h2>{{ invoice.invoiceNumber }}</h2>
+          </div>
+          <button type="button" class="icon-close" (click)="closeReceiptForm()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        @if (receiptError()) {
+          <p class="error-banner" role="alert">{{ receiptError() }}</p>
+        }
+
+        <section class="receipt-summary" aria-label="Invoice payment summary">
+          <div>
+            <span>Customer</span>
+            <strong>{{ invoice.customer?.name || 'Not set' }}</strong>
+          </div>
+          <div>
+            <span>Total</span>
+            <strong>{{ formatMoney(invoice.totalAmount) }}</strong>
+          </div>
+          <div>
+            <span>Paid</span>
+            <strong>{{ formatMoney(invoice.paidAmount) }}</strong>
+          </div>
+          <div>
+            <span>Balance due</span>
+            <strong>{{ formatMoney(invoice.outstandingAmount) }}</strong>
+          </div>
+        </section>
+
+        <div class="form-grid">
+          <label>
+            Receipt amount
+            <input type="number" min="0.01" step="0.01" formControlName="amount">
+          </label>
+          <label>
+            Receipt date
+            <input type="date" formControlName="receiptDate">
+          </label>
+          <label>
+            Payment mode
+            <select formControlName="paymentMode">
+              @for (mode of paymentModeOptions; track mode.value) {
+                <option [ngValue]="mode.value">{{ mode.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Payment date
+            <input type="date" formControlName="paymentDate">
+          </label>
+          <label>
+            Bank name
+            <input type="text" formControlName="bankName" maxlength="100">
+          </label>
+          <label>
+            Cheque number
+            <input type="text" formControlName="chequeNumber" maxlength="50">
+          </label>
+          <label class="wide">
+            Transaction reference
+            <input type="text" formControlName="transactionReference" maxlength="100">
+          </label>
+          <label class="wide">
+            Notes
+            <textarea rows="3" formControlName="notes"></textarea>
+          </label>
+        </div>
+
+        <footer>
+          <button type="button" class="secondary-action" (click)="closeReceiptForm()">Cancel</button>
+          <button type="submit" class="primary-action" [disabled]="isRecordingReceipt()">
+            {{ isRecordingReceipt() ? 'Recording...' : 'Record Receipt' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  }
+}

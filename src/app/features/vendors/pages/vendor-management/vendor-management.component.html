@@ -1,0 +1,288 @@
+<main class="vendor-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Purchase / <strong>Vendors</strong></nav>
+      <h1>Vendor Management</h1>
+      <div class="summary-line">
+        <span>Total Vendors: <strong>{{ metrics()?.totalVendors ?? 0 }}</strong></span>
+        <span>Active Partnerships: <strong>{{ metrics()?.activeVendors ?? 0 }}</strong></span>
+      </div>
+    </div>
+    <button class="primary-action" type="button" (click)="openCreateForm()">
+      <span class="material-symbols-outlined">person_add</span>
+      Add New Vendor
+    </button>
+  </div>
+
+  <section class="filter-card">
+    <div class="search-box">
+      <span class="material-symbols-outlined">search</span>
+      <input #searchInput type="search" placeholder="Search vendors..." (keyup.enter)="applySearch(searchInput.value)">
+    </div>
+    <select #gstSelect (change)="applyGstFilter(gstSelect.value)">
+      <option value="all">All GST statuses</option>
+      <option value="registered">Registered</option>
+      <option value="unregistered">Unregistered</option>
+    </select>
+    <select #statusSelect (change)="applyStatusFilter(statusSelect.value)">
+      <option value="all">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <button class="secondary-action" type="button" (click)="loadInitialData()">
+      <span class="material-symbols-outlined">refresh</span>
+      Refresh
+    </button>
+  </section>
+
+  <section class="table-card">
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Vendor Name</th>
+            <th>GST Status</th>
+            <th>Contact</th>
+            <th>Payment Terms</th>
+            <th class="numeric">Procurement</th>
+            <th class="numeric">Outstanding</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="8" class="empty-cell">Loading vendors...</td></tr>
+          } @else if (vendors().length === 0) {
+            <tr><td colspan="8" class="empty-cell">No vendors found.</td></tr>
+          } @else {
+            @for (vendor of vendors(); track vendor.id) {
+              <tr class="clickable-row" (click)="openDetails(vendor)">
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(vendor) }}</span>
+                    <div>
+                      <strong>{{ vendor.name }}</strong>
+                      <small>{{ vendor.vendorCode }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="gst-pill" [class.registered]="vendor.gstNumber">{{ gstLabel(vendor) }}</span></td>
+                <td>{{ vendor.email || vendor.mobile || vendor.phone || 'Not set' }}</td>
+                <td>{{ vendor.paymentTerm?.name || 'Not set' }}</td>
+                <td class="numeric mono">{{ formatMoney(vendor.totalProcurement) }}</td>
+                <td class="numeric mono" [class.overdue]="vendor.outstandingAmount > 0">{{ formatMoney(vendor.outstandingAmount) }}</td>
+                <td>
+                  <button class="status-toggle" type="button" [class.active]="vendor.isActive" (click)="toggleActive(vendor, $event)">
+                    <span></span>{{ vendor.isActive ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="Edit vendor" (click)="openEditForm(vendor, $event)">
+                    <span class="material-symbols-outlined">edit</span>
+                  </button>
+                  <button type="button" title="View details" (click)="$event.stopPropagation(); openDetails(vendor)">
+                    <span class="material-symbols-outlined">visibility</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <span>Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+      <label>
+        Rows:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+      <div class="pager">
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="analytics-grid">
+    <article class="analytics-card">
+      <h2>Top Vendors by Procurement Value</h2>
+      @if ((metrics()?.topVendors ?? []).length === 0) {
+        <p class="muted">No purchase orders found.</p>
+      } @else {
+        @for (vendor of metrics()?.topVendors ?? []; track vendor.id) {
+          <div class="top-row">
+            <div>
+              <span>{{ vendor.name }}</span>
+              <strong>{{ formatMoney(vendor.totalProcurement) }}</strong>
+            </div>
+            <div class="bar"><span [style.width.%]="topVendorPercent(vendor.totalProcurement)"></span></div>
+          </div>
+        }
+      }
+    </article>
+    <article class="health-card">
+      <h2>Supply Chain Payment Health</h2>
+      <div class="gauge">
+        <strong>{{ healthPercent() }}%</strong>
+        <span>Settled</span>
+      </div>
+      <p>Total procurement {{ formatMoney(metrics()?.totalProcurement ?? 0) }}</p>
+      <p>Total paid {{ formatMoney(metrics()?.totalPaid ?? 0) }}</p>
+      <p>Outstanding {{ formatMoney(metrics()?.outstandingAmount ?? 0) }}</p>
+    </article>
+  </section>
+</main>
+
+@if (expandedVendor(); as vendor) {
+  <section class="modal-backdrop">
+    <article class="modal detail-modal">
+      <header>
+        <div>
+          <p>Vendor profile</p>
+          <h2>{{ vendor.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeDetails()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      <div class="detail-grid">
+        <section>
+          <h3>Business Details</h3>
+          <dl>
+            <div><dt>Vendor Code</dt><dd>{{ vendor.vendorCode }}</dd></div>
+            <div><dt>GST Number</dt><dd>{{ display(vendor.gstNumber) }}</dd></div>
+            <div><dt>PAN Number</dt><dd>{{ display(vendor.panNumber) }}</dd></div>
+            <div><dt>Payment Terms</dt><dd>{{ vendor.paymentTerm?.name || 'Not set' }}</dd></div>
+            <div><dt>Location</dt><dd>{{ display(vendor.city) }} / {{ display(vendor.state) }}</dd></div>
+          </dl>
+        </section>
+        <section>
+          <h3>Bank Details</h3>
+          <dl>
+            <div><dt>Bank</dt><dd>{{ display(vendor.bankName) }}</dd></div>
+            <div><dt>Account</dt><dd>{{ maskAccount(vendor.bankAccountNumber) }}</dd></div>
+            <div><dt>IFSC</dt><dd>{{ display(vendor.bankIfscCode) }}</dd></div>
+            <div><dt>Branch</dt><dd>{{ display(vendor.bankBranch) }}</dd></div>
+          </dl>
+        </section>
+      </div>
+      <section class="ledger-section">
+        <div class="section-heading">
+          <h3>Vendor Ledger</h3>
+          <p>GRNs increase payable balance; completed payments reduce it.</p>
+        </div>
+        @if (expandedVendorLedger(); as ledger) {
+          <div class="ledger-metrics">
+            <article>
+              <span>Total GRN payable</span>
+              <strong>{{ formatMoney(ledger.totalDebit) }}</strong>
+            </article>
+            <article>
+              <span>Total paid</span>
+              <strong>{{ formatMoney(ledger.totalCredit) }}</strong>
+            </article>
+            <article>
+              <span>Closing payable</span>
+              <strong>{{ formatMoney(ledger.closingBalance) }}</strong>
+            </article>
+          </div>
+        }
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Status</th><th class="numeric">Debit</th><th class="numeric">Credit</th><th class="numeric">Running Balance</th></tr></thead>
+          <tbody>
+            @if (!expandedVendorLedger()) {
+              <tr><td colspan="7" class="empty-cell">Loading ledger...</td></tr>
+            } @else if (expandedVendorLedger()!.entries.length === 0) {
+              <tr><td colspan="7" class="empty-cell">No transactions found.</td></tr>
+            } @else {
+              @for (entry of expandedVendorLedger()!.entries; track entry.referenceType + entry.referenceId) {
+                <tr>
+                  <td>{{ formatDate(entry.transactionDate) }}</td>
+                  <td>{{ ledgerTypeLabel(entry) }}</td>
+                  <td class="mono">{{ entry.referenceNumber }}</td>
+                  <td>{{ entry.status }}</td>
+                  <td class="numeric">{{ entry.debit ? formatMoney(entry.debit) : '-' }}</td>
+                  <td class="numeric">{{ entry.credit ? formatMoney(entry.credit) : '-' }}</td>
+                  <td class="numeric mono">{{ formatMoney(entry.runningBalance) }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </section>
+    </article>
+  </section>
+}
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="vendorForm" (ngSubmit)="saveVendor()" novalidate>
+      <header>
+        <div>
+          <p>{{ formMode() === 'create' ? 'Create vendor' : 'Edit vendor' }}</p>
+          <h2>{{ formMode() === 'create' ? 'New Vendor' : selectedVendor()?.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+      <div class="form-grid">
+        <label>Vendor code <input type="text" formControlName="vendorCode"></label>
+        <label>Vendor name <input type="text" formControlName="name"></label>
+        <label>Email <input type="email" formControlName="email"></label>
+        <label>Phone <input type="tel" formControlName="phone"></label>
+        <label>Mobile <input type="tel" formControlName="mobile"></label>
+        <label>Website <input type="url" formControlName="website"></label>
+        <label>GST number <input type="text" formControlName="gstNumber"></label>
+        <label>PAN number <input type="text" formControlName="panNumber"></label>
+        <label>
+          Payment term
+          <select formControlName="paymentTermId">
+            <option [ngValue]="0">Not set</option>
+            @for (term of paymentTerms(); track term.id) {
+              <option [ngValue]="term.id">{{ term.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="wide section-title">Address</label>
+        <label>Address line 1 <input type="text" formControlName="addressLine1"></label>
+        <label>Address line 2 <input type="text" formControlName="addressLine2"></label>
+        <label>City <input type="text" formControlName="city"></label>
+        <label>State <input type="text" formControlName="state"></label>
+        <label>Pincode <input type="text" formControlName="pincode"></label>
+        <label>Country <input type="text" formControlName="country"></label>
+        <label class="wide section-title">Bank Details</label>
+        <label>Bank name <input type="text" formControlName="bankName"></label>
+        <label>Account number <input type="text" formControlName="bankAccountNumber"></label>
+        <label>IFSC code <input type="text" formControlName="bankIfscCode"></label>
+        <label>Bank branch <input type="text" formControlName="bankBranch"></label>
+        <label class="wide">Notes <input type="text" formControlName="notes"></label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active vendor</label>
+      </div>
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Vendor' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

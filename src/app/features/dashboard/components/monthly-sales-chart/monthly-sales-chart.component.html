@@ -1,0 +1,58 @@
+<section
+  class="col-span-12 xl:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col shadow-sm"
+>
+  <div
+    class="px-md py-sm border-b border-outline-variant flex justify-between items-center bg-surface-container-low"
+  >
+    <h3 class="font-h3 text-h3">Monthly Sales Performance</h3>
+    <div class="flex gap-xs">
+      <button
+        type="button"
+        disabled
+        class="px-sm py-1 bg-surface-container-lowest border border-outline-variant rounded text-label-subtle text-on-surface-variant cursor-not-allowed"
+      >
+        Daily
+      </button>
+      <button
+        type="button"
+        class="px-sm py-1 bg-primary text-on-primary rounded text-label-subtle font-bold"
+      >
+        Monthly
+      </button>
+      <button
+        type="button"
+        disabled
+        class="px-sm py-1 bg-surface-container-lowest border border-outline-variant rounded text-label-subtle text-on-surface-variant cursor-not-allowed"
+      >
+        Quarterly
+      </button>
+    </div>
+  </div>
+
+  <div class="p-lg flex-1 flex flex-col justify-center min-h-[300px]">
+    @if (loading) {
+      <div class="flex items-center justify-center h-full text-on-surface-variant text-body-sm">
+        <span class="material-symbols-outlined animate-spin mr-2" aria-hidden="true">progress_activity</span>
+        Loading sales performance...
+      </div>
+    } @else if (!hasData()) {
+      <div class="flex flex-col items-center justify-center h-full text-on-surface-variant text-body-sm">
+        <span class="material-symbols-outlined text-[32px] mb-2" aria-hidden="true">bar_chart</span>
+        No sales recorded in this window yet.
+      </div>
+    } @else {
+      <div class="w-full h-full flex items-end gap-md">
+        @for (bar of bars(); track bar.point.monthStart) {
+          <div class="flex-1 flex flex-col items-center gap-xs group">
+            <div
+              class="w-full bg-secondary-container hover:bg-primary transition-all duration-300 rounded-t-sm"
+              [style.height.%]="bar.heightPercent"
+              [attr.title]="bar.point.label + ': ' + bar.point.amount"
+            ></div>
+            <span class="font-label-subtle text-label-subtle text-on-surface-variant">{{ bar.point.label }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

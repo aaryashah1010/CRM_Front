@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Global Trade - Secure Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#b6c6ef",
+                    "on-error": "#ffffff",
+                    "surface-tint": "#4e5e81",
+                    "tertiary-fixed-dim": "#e8c08a",
+                    "on-primary-fixed": "#081b3a",
+                    "tertiary": "#231400",
+                    "inverse-on-surface": "#f2f0f3",
+                    "surface-container-low": "#f5f3f6",
+                    "on-secondary-fixed-variant": "#3c475a",
+                    "outline": "#75777f",
+                    "error-container": "#ffdad6",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed-variant": "#364768",
+                    "surface-container": "#efedf0",
+                    "secondary-container": "#d5e0f7",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-fixed": "#291800",
+                    "primary-fixed-dim": "#b6c6ef",
+                    "on-secondary-fixed": "#111c2c",
+                    "surface-container-high": "#e9e7eb",
+                    "on-secondary-container": "#586377",
+                    "surface-variant": "#e4e2e5",
+                    "on-tertiary-fixed-variant": "#5d4217",
+                    "error": "#ba1a1a",
+                    "primary-fixed": "#d8e2ff",
+                    "tertiary-fixed": "#ffddb1",
+                    "surface-container-lowest": "#ffffff",
+                    "surface": "#fbf8fc",
+                    "secondary-fixed": "#d8e3fa",
+                    "inverse-surface": "#303033",
+                    "secondary-fixed-dim": "#bcc7dd",
+                    "on-surface": "#1b1b1e",
+                    "primary": "#031635",
+                    "on-surface-variant": "#44474e",
+                    "secondary": "#545f72",
+                    "surface-dim": "#dbd9dc",
+                    "background": "#fbf8fc",
+                    "tertiary-container": "#3e2700",
+                    "on-tertiary-container": "#b08d5b",
+                    "on-primary-container": "#8293b8",
+                    "surface-bright": "#fbf8fc",
+                    "surface-container-highest": "#e4e2e5",
+                    "primary-container": "#1a2b4b",
+                    "on-background": "#1b1b1e",
+                    "on-primary": "#ffffff",
+                    "outline-variant": "#c5c6cf"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin": "20px",
+                    "gutter": "12px",
+                    "base": "4px",
+                    "xl": "32px",
+                    "md": "16px",
+                    "xs": "4px",
+                    "sm": "8px",
+                    "lg": "24px"
+            },
+            "fontFamily": {
+                    "label-subtle": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "h3": ["Inter"],
+                    "body-base": ["Inter"],
+                    "h1": ["Inter"],
+                    "data-mono": ["JetBrains Mono"],
+                    "label-bold": ["Inter"],
+                    "h2": ["Inter"]
+            },
+            "fontSize": {
+                    "label-subtle": ["12px", {"lineHeight": "16px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "body-sm": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}],
+                    "body-base": ["14px", {"lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "data-mono": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "h2": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .login-bg-pattern {
+            background-color: #031635;
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body-base text-on-surface antialiased overflow-hidden">
+<div class="flex min-h-screen">
+<!-- Brand/Values Section -->
+<section class="hidden lg:flex lg:w-7/12 login-bg-pattern relative p-xl flex-col justify-between overflow-hidden">
+<div class="absolute inset-0 opacity-20">
+<img class="w-full h-full object-cover" data-alt="A sprawling global logistics hub at twilight featuring a high-angle view of perfectly organized shipping containers in deep blue and slate grey tones. The scene is illuminated by crisp industrial floodlights that cast long, professional shadows across the terminal. The atmosphere is quiet, authoritative, and represents large-scale precision engineering. The overall aesthetic is clean and corporate, utilizing a cool color palette of navy, silver, and soft white." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBi53eMnb2N6aYZiUSHTOqGxNjgcGipfKFVwNk0KlVazO39rB6Fw49gSv_HMCGMzax4eVMenGceNAalQoRsdkcjP8fbzDsRgKnjlhAxfrKVRq-uQKW6aPMzD6-Vq4MAf0o3mCe2vQkKjWuqx2yTc1jkRq0YS7WcoPkXWV-j_oV6ya-lEkB41Rr3fj3Z66b3g2QxL0RR0uf5RECH06zMhAY8eNQ6quMuHpudCMudySxIuEjCLuvmGjW_N3hoepUfx1hGI1M0Lth2CFq9"/>
+</div>
+<div class="relative z-10">
+<div class="flex items-center gap-sm">
+<div class="bg-on-primary p-2 rounded-lg">
+<span class="material-symbols-outlined text-primary text-xl">language</span>
+</div>
+<h1 class="font-h1 text-h1 text-on-primary">Global Trade</h1>
+</div>
+<p class="mt-md font-body-base text-on-primary/80 max-w-md">
+                    The intelligence layer for complex cross-border logistics and enterprise resource planning.
+                </p>
+</div>
+<div class="relative z-10 grid grid-cols-2 gap-lg">
+<div class="bg-white/5 backdrop-blur-md border border-white/10 p-md rounded-lg">
+<span class="material-symbols-outlined text-on-primary mb-sm">shield_with_heart</span>
+<h3 class="font-h3 text-h3 text-on-primary mb-xs">Dependable Integrity</h3>
+<p class="font-body-sm text-body-sm text-on-primary/60">Rigorous data security protocols ensuring the structural integrity of your global supply chain data.</p>
+</div>
+<div class="bg-white/5 backdrop-blur-md border border-white/10 p-md rounded-lg">
+<span class="material-symbols-outlined text-on-primary mb-sm">analytics</span>
+<h3 class="font-h3 text-h3 text-on-primary mb-xs">Real-time Visibility</h3>
+<p class="font-body-sm text-body-sm text-on-primary/60">Precise, high-density analytics providing instant clarity across multi-hour trading sessions.</p>
+</div>
+<div class="bg-white/5 backdrop-blur-md border border-white/10 p-md rounded-lg">
+<span class="material-symbols-outlined text-on-primary mb-sm">hub</span>
+<h3 class="font-h3 text-h3 text-on-primary mb-xs">Unified Ecosystem</h3>
+<p class="font-body-sm text-body-sm text-on-primary/60">Seamlessly connecting inventory, sales, and logistics through a single, authoritative source of truth.</p>
+</div>
+<div class="bg-white/5 backdrop-blur-md border border-white/10 p-md rounded-lg">
+<span class="material-symbols-outlined text-on-primary mb-sm">speed</span>
+<h3 class="font-h3 text-h3 text-on-primary mb-xs">Operational Velocity</h3>
+<p class="font-body-sm text-body-sm text-on-primary/60">Optimized workflows designed to reduce cognitive load and maximize horizontal screen real estate.</p>
+</div>
+</div>
+<div class="relative z-10">
+<span class="font-label-subtle text-label-subtle text-on-primary/40 uppercase tracking-widest">Enterprise Edition 2024</span>
+</div>
+</section>
+<!-- Login Section -->
+<main class="w-full lg:w-5/12 flex items-center justify-center p-xl bg-surface">
+<div class="w-full max-w-[400px]">
+<div class="mb-xl lg:hidden">
+<div class="flex items-center gap-sm mb-sm">
+<span class="material-symbols-outlined text-primary text-2xl">language</span>
+<h1 class="font-h2 text-h2 text-primary font-bold">Global Trade</h1>
+</div>
+</div>
+<div class="mb-lg">
+<h2 class="font-h1 text-h1 text-on-surface mb-xs">Access Portal</h2>
+<p class="font-body-base text-on-surface-variant">Sign in to manage your trading operations.</p>
+</div>
+<form class="space-y-md">
+<!-- Email Input -->
+<div>
+<label class="block font-label-bold text-label-bold text-on-surface-variant mb-xs uppercase" for="email">Corporate Email</label>
+<div class="relative group">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[20px] group-focus-within:text-primary">mail</span>
+<input class="w-full pl-10 pr-md py-2 bg-surface border border-outline-variant rounded-lg font-body-base text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all duration-200 h-[40px]" id="email" name="email" placeholder="name@globaltrade.com" type="email"/>
+</div>
+</div>
+<!-- Password Input -->
+<div>
+<div class="flex justify-between items-center mb-xs">
+<label class="block font-label-bold text-label-bold text-on-surface-variant uppercase" for="password">Password</label>
+<a class="font-label-subtle text-label-subtle text-primary hover:underline" href="#">Forgot Password?</a>
+</div>
+<div class="relative group">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[20px] group-focus-within:text-primary">lock</span>
+<input class="w-full pl-10 pr-md py-2 bg-surface border border-outline-variant rounded-lg font-body-base text-on-surface focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all duration-200 h-[40px]" id="password" name="password" placeholder="••••••••" type="password"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility_off</span>
+</button>
+</div>
+</div>
+<!-- Remember Me -->
+<div class="flex items-center">
+<input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary focus:ring-offset-0 bg-surface" id="remember" name="remember" type="checkbox"/>
+<label class="ml-sm font-body-sm text-body-sm text-on-surface-variant" for="remember">Remember this device for 30 days</label>
+</div>
+<!-- Login Button -->
+<button class="w-full bg-primary-container text-on-primary py-md rounded-lg font-h3 text-h3 hover:bg-primary transition-colors duration-200 shadow-sm flex items-center justify-center gap-sm mt-lg active:scale-[0.98]" type="submit">
+                        Sign In to ERP
+                        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</form>
+<!-- SSO Options -->
+<div class="mt-xl">
+<div class="relative flex items-center mb-lg">
+<div class="flex-grow border-t border-outline-variant"></div>
+<span class="flex-shrink mx-4 font-label-subtle text-label-subtle text-outline uppercase tracking-wider">Enterprise SSO</span>
+<div class="flex-grow border-t border-outline-variant"></div>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<button class="flex items-center justify-center gap-sm px-md py-2 border border-outline-variant rounded-lg font-label-subtle text-label-subtle text-on-surface hover:bg-surface-container-low transition-colors duration-200 h-[40px]">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">vpn_key</span>
+                            Okta
+                        </button>
+<button class="flex items-center justify-center gap-sm px-md py-2 border border-outline-variant rounded-lg font-label-subtle text-label-subtle text-on-surface hover:bg-surface-container-low transition-colors duration-200 h-[40px]">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">security</span>
+                            Azure AD
+                        </button>
+</div>
+</div>
+<!-- Footer -->
+<footer class="mt-xl pt-lg border-t border-outline-variant/30 flex flex-col items-center gap-md">
+<div class="flex gap-md">
+<a class="font-label-subtle text-label-subtle text-on-surface-variant hover:text-primary" href="#">System Status</a>
+<span class="text-outline-variant">•</span>
+<a class="font-label-subtle text-label-subtle text-on-surface-variant hover:text-primary" href="#">Security Policy</a>
+<span class="text-outline-variant">•</span>
+<a class="font-label-subtle text-label-subtle text-on-surface-variant hover:text-primary" href="#">Support</a>
+</div>
+<p class="font-label-subtle text-[10px] text-outline uppercase text-center">
+                        © 2024 Global Trade Systems Inc. All Rights Reserved. <br/>
+                        Authorized Access Only. All transactions are logged.
+                    </p>
+</footer>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,139 @@
+<div class="login-shell">
+  <section class="brand-panel" aria-label="Global Trade ERP">
+    <div class="brand-image" aria-hidden="true"></div>
+
+    <div class="brand-header">
+      <div class="brand-mark">
+        <span class="material-symbols-outlined">language</span>
+      </div>
+      <div>
+        <h1>Global Trade</h1>
+        <p>The intelligence layer for trading operations, inventory, finance, and enterprise resource planning.</p>
+      </div>
+    </div>
+
+    <div class="value-grid">
+      <article>
+        <span class="material-symbols-outlined">shield_with_heart</span>
+        <h2>Dependable Integrity</h2>
+        <p>Security-minded workflows keep business-critical customer, financial, and inventory data controlled.</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">analytics</span>
+        <h2>Real-time Visibility</h2>
+        <p>Operational dashboards and reporting patterns are ready for high-density ERP decisions.</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">hub</span>
+        <h2>Unified Ecosystem</h2>
+        <p>Sales, purchase, stock, receipts, payments, and reports share one authoritative backend.</p>
+      </article>
+      <article>
+        <span class="material-symbols-outlined">speed</span>
+        <h2>Operational Velocity</h2>
+        <p>Focused screens and predictable flows support repeated work without visual clutter.</p>
+      </article>
+    </div>
+
+    <p class="edition">Enterprise Edition 2026</p>
+  </section>
+
+  <main class="login-panel">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="mobile-brand">
+        <span class="material-symbols-outlined">language</span>
+        <strong>Global Trade</strong>
+      </div>
+
+      <header class="login-header">
+        <h2 id="login-title">Access Portal</h2>
+        <p>Sign in to manage your trading operations.</p>
+      </header>
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <div class="form-field">
+          <label for="identifier">Email or Username</label>
+          <div class="input-shell" [class.invalid]="hasFieldError('identifier')">
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+            <input
+              id="identifier"
+              type="text"
+              formControlName="identifier"
+              autocomplete="username"
+              placeholder="admin@erp.local"
+            >
+          </div>
+          <p class="field-error" *ngIf="hasFieldError('identifier')">Enter a valid email or username.</p>
+        </div>
+
+        <div class="form-field">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a href="#" aria-disabled="true">Forgot Password?</a>
+          </div>
+          <div class="input-shell" [class.invalid]="hasFieldError('password')">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Password"
+            >
+            <button
+              class="icon-button"
+              type="button"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              <span class="material-symbols-outlined">{{ showPassword() ? 'visibility' : 'visibility_off' }}</span>
+            </button>
+          </div>
+          <p class="field-error" *ngIf="hasFieldError('password')">Password must be at least 8 characters.</p>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" formControlName="remember">
+          <span>Remember this device for 30 days</span>
+        </label>
+
+        <p class="form-error" *ngIf="errorMessage()" role="alert">{{ errorMessage() }}</p>
+
+        <button class="submit-button" type="submit" [disabled]="isSubmitting()">
+          <span>{{ isSubmitting() ? 'Signing in...' : 'Sign In to ERP' }}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
+      </form>
+
+      <section class="sso-section" aria-label="Enterprise SSO options">
+        <div class="divider">
+          <span>Enterprise SSO</span>
+        </div>
+        <div class="sso-grid">
+          <button type="button" disabled>
+            <span class="material-symbols-outlined">vpn_key</span>
+            Okta
+          </button>
+          <button type="button" disabled>
+            <span class="material-symbols-outlined">security</span>
+            Azure AD
+          </button>
+        </div>
+      </section>
+
+      <footer>
+        <nav aria-label="Support links">
+          <a href="#">System Status</a>
+          <span aria-hidden="true">.</span>
+          <a href="#">Security Policy</a>
+          <span aria-hidden="true">.</span>
+          <a href="#">Support</a>
+        </nav>
+        <p>
+          Copyright 2026 Global Trade Systems Inc. All Rights Reserved.<br>
+          Authorized Access Only. All transactions are logged.
+        </p>
+      </footer>
+    </section>
+  </main>
+</div>

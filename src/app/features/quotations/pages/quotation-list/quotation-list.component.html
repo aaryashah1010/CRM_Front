@@ -1,0 +1,201 @@
+<main class="quotations-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Trading / <strong>Quotations</strong></nav>
+      <h1>Quotations</h1>
+      <p class="subtitle">Manage and track all customer sales quotations</p>
+    </div>
+    <div class="actions">
+      <button class="primary-action" type="button" (click)="createNew()">
+        <span class="material-symbols-outlined">add</span>
+        Create New Quote
+      </button>
+    </div>
+  </div>
+
+  <section class="metrics-grid" aria-label="Quotation metrics">
+    <article>
+      <p>Total Quotes</p>
+      <strong>{{ metrics()?.totalQuotations ?? 0 }}</strong>
+      <small>{{ formatCurrency(metrics()?.totalValue ?? 0) }} total value</small>
+    </article>
+    <article>
+      <p>Pending (Sent)</p>
+      <strong class="amber-text">{{ metrics()?.pendingCount ?? 0 }}</strong>
+      <small>{{ formatCurrency(metrics()?.pendingValue ?? 0) }}</small>
+    </article>
+    <article>
+      <p>Conversion Rate</p>
+      <strong>{{ metrics()?.conversionRate ?? 0 }}%</strong>
+      <small>{{ metrics()?.wonCount ?? 0 }} won</small>
+    </article>
+    <article>
+      <p>This Month</p>
+      <strong>{{ metrics()?.thisMonthCount ?? 0 }}</strong>
+      <small>quotes created</small>
+    </article>
+  </section>
+
+  <section class="table-card">
+    <div class="tabs-row">
+      <div class="tabs">
+        @for (tab of statusTabs; track tab.value) {
+          <button
+            type="button"
+            [class.active]="status() === tab.value"
+            (click)="applyStatus(tab.value)"
+          >{{ tab.label }}</button>
+        }
+      </div>
+      <span class="range-label">Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+    </div>
+
+    <div class="filters-row">
+      <div class="search-box">
+        <span class="material-symbols-outlined">search</span>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Search quote # or customer..."
+          (keyup.enter)="applySearch(searchInput.value)"
+        >
+      </div>
+      <input
+        #fromDateInput
+        type="date"
+        class="date-input"
+        aria-label="From date"
+        (change)="applyFromDate(fromDateInput.value)"
+      >
+      <input
+        #toDateInput
+        type="date"
+        class="date-input"
+        aria-label="To date"
+        (change)="applyToDate(toDateInput.value)"
+      >
+      <button class="secondary-action" type="button" (click)="loadInitialData()">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Quote #</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th class="num">Total Amount</th>
+            <th>Expiry Date</th>
+            <th>Status</th>
+            <th class="actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="7" class="empty-cell">Loading quotations...</td></tr>
+          } @else if (quotations().length === 0) {
+            <tr><td colspan="7" class="empty-cell">No quotations found.</td></tr>
+          } @else {
+            @for (quote of quotations(); track quote.id) {
+              <tr class="clickable-row" (click)="openQuotation(quote.id)">
+                <td class="mono primary-text"><strong>{{ quote.quotationNumber }}</strong></td>
+                <td>{{ formatDate(quote.quotationDate) }}</td>
+                <td><strong>{{ quote.customer?.name || '—' }}</strong></td>
+                <td class="num mono">{{ formatCurrency(quote.totalAmount) }}</td>
+                <td>{{ formatDate(quote.validUntil) }}</td>
+                <td>
+                  <span class="status-pill" [attr.data-tone]="statusTone(quote.status)">
+                    {{ statusLabel(quote.status) }}
+                  </span>
+                  @if (quote.status === 'converted' && quote.convertedSalesOrder?.orderNumber) {
+                    <small class="convert-link mono">→ {{ quote.convertedSalesOrder?.orderNumber }}</small>
+                  }
+                </td>
+                <td class="actions-cell">
+                  @if (quote.status === 'approved') {
+                    <button
+                      type="button"
+                      class="convert-btn"
+                      title="Convert to Sales Order"
+                      [disabled]="convertingId() === quote.id"
+                      (click)="convertToSalesOrder(quote, $event)"
+                    >
+                      <span class="material-symbols-outlined">shopping_cart_checkout</span>
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="open-btn"
+                    title="Open quotation"
+                    (click)="$event.stopPropagation(); openQuotation(quote.id)"
+                  >
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <label>
+        Rows per page:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+
+      <div class="pager">
+        <button type="button" (click)="goToPage(1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">first_page</span>
+        </button>
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+        <button type="button" (click)="goToPage(totalPages())" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">last_page</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="recent-card">
+    <h2>Recent Activity</h2>
+    @if ((metrics()?.recent ?? []).length === 0) {
+      <p class="muted">No recent quotation activity.</p>
+    } @else {
+      <ul class="recent-list">
+        @for (item of metrics()?.recent ?? []; track item.id) {
+          <li (click)="openQuotation(item.id)">
+            <span class="dot" [attr.data-tone]="statusTone(item.status)"></span>
+            <div>
+              <p>
+                <strong class="mono">{{ item.quotationNumber }}</strong>
+                <span> · {{ item.customerName || '—' }}</span>
+                @if (item.status === 'converted' && item.convertedOrderNumber) {
+                  <span class="muted"> → {{ item.convertedOrderNumber }}</span>
+                }
+              </p>
+              <small>{{ statusLabel(item.status) }} · {{ formatDateTime(item.updatedAt) }}</small>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

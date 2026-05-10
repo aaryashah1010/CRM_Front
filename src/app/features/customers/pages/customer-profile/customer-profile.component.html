@@ -1,0 +1,202 @@
+<main class="profile-page">
+  <button class="back-link" type="button" (click)="backToDirectory()">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Customer Directory
+  </button>
+
+  @if (errorMessage()) {
+    <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (isLoading()) {
+    <section class="empty-state">Loading customer profile...</section>
+  } @else {
+    @if (customer(); as customer) {
+      <section class="profile-hero">
+        <div class="avatar-large">{{ initials(customer) }}</div>
+        <div class="hero-copy">
+          <div class="status-line">
+            <span class="code">{{ customer.customerCode }}</span>
+            <span class="status-pill" [class.active]="customer.isActive">{{ customer.isActive ? 'Active' : 'Inactive' }}</span>
+            <span class="status-pill registered">{{ gstLabel(customer) }}</span>
+          </div>
+          <h1>{{ customer.name }}</h1>
+          <p>{{ display(customer.email || customer.mobile || customer.phone) }}</p>
+          <div class="meta-row">
+            <span><span class="material-symbols-outlined">badge</span>{{ display(customer.panNumber) }}</span>
+            <span><span class="material-symbols-outlined">receipt</span>{{ display(customer.gstNumber) }}</span>
+            <span><span class="material-symbols-outlined">event</span>{{ customer.paymentTerm?.name || 'Payment term not set' }}</span>
+          </div>
+        </div>
+        <div class="balance-card">
+          <p>Outstanding Balance</p>
+          <strong>{{ formatMoney(customer.outstandingAmount) }}</strong>
+          <span>{{ customer.outstandingAmount > customer.creditLimit && customer.creditLimit > 0 ? 'Over credit limit' : 'Within credit limit' }}</span>
+        </div>
+        <div class="hero-actions">
+          <button class="secondary-action" type="button" (click)="toggleActive()" [disabled]="isSaving()">
+            <span class="material-symbols-outlined">{{ customer.isActive ? 'person_off' : 'person_check' }}</span>
+            {{ customer.isActive ? 'Deactivate' : 'Activate' }}
+          </button>
+          <button class="primary-action" type="button" (click)="openEditForm()">
+            <span class="material-symbols-outlined">edit</span>
+            Edit Profile
+          </button>
+        </div>
+      </section>
+
+      <section class="bento-grid">
+        <article class="info-card">
+          <h2><span class="material-symbols-outlined">receipt</span>Billing Address</h2>
+          @for (line of lines(billingAddress(customer)); track line) {
+            <p>{{ line }}</p>
+          }
+        </article>
+        <article class="info-card">
+          <h2><span class="material-symbols-outlined">local_shipping</span>Shipping Address</h2>
+          @for (line of lines(shippingAddress(customer)); track line) {
+            <p>{{ line }}</p>
+          }
+        </article>
+        <article class="info-card terms-card">
+          <h2>GST & Terms</h2>
+          <dl>
+            <div><dt>GST Number</dt><dd>{{ display(customer.gstNumber) }}</dd></div>
+            <div><dt>Payment Terms</dt><dd>{{ customer.paymentTerm?.name || 'Not set' }}</dd></div>
+            <div><dt>Credit Limit</dt><dd>{{ formatMoney(customer.creditLimit) }}</dd></div>
+            <div><dt>Assigned To</dt><dd>{{ customer.assignedTo?.fullName || 'Not assigned' }}</dd></div>
+          </dl>
+        </article>
+        <article class="ledger-summary">
+          <h2><span class="material-symbols-outlined">account_balance_wallet</span>Ledger Summary</h2>
+          <div class="summary-row"><span>Total Sales</span><strong>{{ formatMoney(customer.totalSales) }}</strong></div>
+          <div class="summary-row"><span>Total Receipts</span><strong>{{ formatMoney(customer.totalReceipts) }}</strong></div>
+          <div class="progress"><span [style.width.%]="collectionRate(customer)"></span></div>
+          <p>{{ collectionRate(customer) }}% Collection Rate</p>
+        </article>
+      </section>
+
+      <section class="table-card ledger-card">
+        <header>
+          <div>
+            <h2>Customer Ledger</h2>
+            <p>Invoices increase receivable balance; completed receipts reduce it.</p>
+          </div>
+        </header>
+        @if (customerLedger(); as ledger) {
+          <div class="ledger-metrics">
+            <article>
+              <span>Total invoiced</span>
+              <strong>{{ formatMoney(ledger.totalDebit) }}</strong>
+            </article>
+            <article>
+              <span>Total received</span>
+              <strong>{{ formatMoney(ledger.totalCredit) }}</strong>
+            </article>
+            <article>
+              <span>Closing balance</span>
+              <strong>{{ formatMoney(ledger.closingBalance) }}</strong>
+            </article>
+          </div>
+        }
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Reference</th>
+                <th>Status</th>
+                <th class="numeric">Debit</th>
+                <th class="numeric">Credit</th>
+                <th class="numeric">Running Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (!customerLedger()) {
+                <tr><td colspan="7" class="empty-cell">Loading ledger...</td></tr>
+              } @else if (customerLedger()!.entries.length === 0) {
+                <tr><td colspan="7" class="empty-cell">No transactions found.</td></tr>
+              } @else {
+                @for (entry of customerLedger()!.entries; track entry.referenceType + entry.referenceId) {
+                  <tr>
+                    <td>{{ formatDate(entry.transactionDate) }}</td>
+                    <td><span class="type-pill">{{ ledgerTypeLabel(entry) }}</span></td>
+                    <td class="mono">{{ entry.referenceNumber }}</td>
+                    <td>{{ entry.status }}</td>
+                    <td class="numeric">{{ entry.debit ? formatMoney(entry.debit) : '-' }}</td>
+                    <td class="numeric">{{ entry.credit ? formatMoney(entry.credit) : '-' }}</td>
+                    <td class="numeric mono">{{ formatMoney(entry.runningBalance) }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else {
+      <section class="empty-state">Customer profile was not found.</section>
+    }
+  }
+</main>
+
+@if (isFormOpen()) {
+  <section class="modal-backdrop">
+    <form class="modal" [formGroup]="customerForm" (ngSubmit)="saveCustomer()" novalidate>
+      <header>
+        <div>
+          <p>Edit customer</p>
+          <h2>{{ customer()?.name }}</h2>
+        </div>
+        <button type="button" class="icon-close" (click)="closeForm()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      @if (formError()) {
+        <p class="error-banner" role="alert">{{ formError() }}</p>
+      }
+      <div class="form-grid">
+        <label>Customer code <input type="text" formControlName="customerCode"></label>
+        <label>Company name <input type="text" formControlName="name"></label>
+        <label>Email <input type="email" formControlName="email"></label>
+        <label>Phone <input type="tel" formControlName="phone"></label>
+        <label>Mobile <input type="tel" formControlName="mobile"></label>
+        <label>Website <input type="url" formControlName="website"></label>
+        <label>GST number <input type="text" formControlName="gstNumber"></label>
+        <label>PAN number <input type="text" formControlName="panNumber"></label>
+        <label>
+          Payment term
+          <select formControlName="paymentTermId">
+            <option [ngValue]="0">Not set</option>
+            @for (term of paymentTerms(); track term.id) {
+              <option [ngValue]="term.id">{{ term.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Credit limit <input type="number" min="0" formControlName="creditLimit"></label>
+        <label class="wide">Notes <input type="text" formControlName="notes"></label>
+        <label class="section-title wide">Billing Address</label>
+        <label>Address line 1 <input type="text" formControlName="billingAddressLine1"></label>
+        <label>Address line 2 <input type="text" formControlName="billingAddressLine2"></label>
+        <label>City <input type="text" formControlName="billingCity"></label>
+        <label>State <input type="text" formControlName="billingState"></label>
+        <label>Pincode <input type="text" formControlName="billingPincode"></label>
+        <label>Country <input type="text" formControlName="billingCountry"></label>
+        <label class="section-title wide">Shipping Address</label>
+        <label>Address line 1 <input type="text" formControlName="shippingAddressLine1"></label>
+        <label>Address line 2 <input type="text" formControlName="shippingAddressLine2"></label>
+        <label>City <input type="text" formControlName="shippingCity"></label>
+        <label>State <input type="text" formControlName="shippingState"></label>
+        <label>Pincode <input type="text" formControlName="shippingPincode"></label>
+        <label>Country <input type="text" formControlName="shippingCountry"></label>
+        <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active customer</label>
+      </div>
+      <footer>
+        <button type="button" class="secondary-action" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="primary-action" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving...' : 'Save Customer' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+}

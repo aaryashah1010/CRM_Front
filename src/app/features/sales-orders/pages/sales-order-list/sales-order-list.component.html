@@ -1,0 +1,163 @@
+<main class="orders-page">
+  <div class="page-title-row">
+    <div class="page-heading">
+      <nav>Trading / <strong>Sales Orders</strong></nav>
+      <h1>Sales Orders</h1>
+    </div>
+  </div>
+
+  <section class="metrics-grid" aria-label="Sales order metrics">
+    <article>
+      <div>
+        <p>Total Orders</p>
+        <strong>{{ metrics()?.totalOrders ?? 0 }}</strong>
+      </div>
+      <span class="material-symbols-outlined blue">shopping_cart</span>
+    </article>
+    <article>
+      <div>
+        <p>Total Value</p>
+        <strong>{{ formatCurrency(metrics()?.totalValue ?? 0) }}</strong>
+      </div>
+      <span class="material-symbols-outlined amber">payments</span>
+    </article>
+    <article>
+      <div>
+        <p>Open Value</p>
+        <strong>{{ formatCurrency(metrics()?.openValue ?? 0) }}</strong>
+      </div>
+      <span class="material-symbols-outlined blue-soft">pending_actions</span>
+    </article>
+    <article>
+      <div>
+        <p>This Month</p>
+        <strong>{{ metrics()?.ordersThisMonth ?? 0 }}</strong>
+        <small>{{ formatCurrency(metrics()?.valueThisMonth ?? 0) }}</small>
+      </div>
+      <span class="material-symbols-outlined green">trending_up</span>
+    </article>
+  </section>
+
+  <section class="table-card">
+    <div class="table-toolbar">
+      <div class="filters">
+        <div class="search-box">
+          <span class="material-symbols-outlined">search</span>
+          <input
+            #searchInput
+            type="search"
+            placeholder="Search order # or customer..."
+            (keyup.enter)="applySearch(searchInput.value)"
+          >
+        </div>
+
+        <select #statusFilter (change)="applyStatusFilter(statusFilter.value)">
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+
+        <input
+          #fromDateInput
+          type="date"
+          class="date-input"
+          aria-label="From date"
+          (change)="applyFromDate(fromDateInput.value)"
+        >
+
+        <input
+          #toDateInput
+          type="date"
+          class="date-input"
+          aria-label="To date"
+          (change)="applyToDate(toDateInput.value)"
+        >
+
+        <button class="secondary-action" type="button" (click)="loadInitialData()">
+          <span class="material-symbols-outlined">refresh</span>
+          Refresh
+        </button>
+      </div>
+
+      <span class="range-label">Showing {{ pageStart() }}-{{ pageEnd() }} of {{ totalItems() }}</span>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Order Date</th>
+            <th>Expected Delivery</th>
+            <th>Items</th>
+            <th class="num">Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr><td colspan="7" class="empty-cell">Loading sales orders...</td></tr>
+          } @else if (orders().length === 0) {
+            <tr><td colspan="7" class="empty-cell">No sales orders found.</td></tr>
+          } @else {
+            @for (order of orders(); track order.id) {
+              <tr class="clickable-row" (click)="viewOrder(order.id)">
+                <td class="mono"><strong>{{ order.orderNumber }}</strong></td>
+                <td>
+                  <div class="identity-cell">
+                    <span class="avatar">{{ initials(order) }}</span>
+                    <div>
+                      <strong>{{ order.customer?.name || '—' }}</strong>
+                      <small>{{ order.customer?.customerCode || '—' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="mono">{{ formatDate(order.orderDate) }}</td>
+                <td class="mono">{{ formatDate(order.expectedDeliveryDate) }}</td>
+                <td>{{ order.itemCount || 0 }}</td>
+                <td class="num mono">{{ formatCurrency(order.totalAmount) }}</td>
+                <td>
+                  <span class="status-pill" [attr.data-tone]="statusTone(order.status)">
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer">
+      <label>
+        Rows per page:
+        <select #limitSelect [value]="limit()" (change)="changeLimit(limitSelect.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+
+      <div class="pager">
+        <button type="button" (click)="goToPage(1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">first_page</span>
+        </button>
+        <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+        <span>{{ page() }} of {{ totalPages() }}</span>
+        <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+        <button type="button" (click)="goToPage(totalPages())" [disabled]="page() === totalPages()">
+          <span class="material-symbols-outlined">last_page</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+</main>
