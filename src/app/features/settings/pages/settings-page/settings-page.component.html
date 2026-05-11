@@ -1,0 +1,349 @@
+<main class="settings-page">
+  <header class="page-header">
+    <div>
+      <nav>ERP / <strong>Settings</strong></nav>
+      <h1>System Settings</h1>
+      <p>Configure the tenant identity, finance defaults and document numbering used across the ERP.</p>
+    </div>
+    <button class="secondary-action" type="button" (click)="refresh()" [disabled]="loading()">
+      <span class="material-symbols-outlined">refresh</span>
+      Reload
+    </button>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <p class="error-banner" role="alert">
+      {{ error }}
+      <button type="button" class="banner-dismiss" (click)="dismissError()" aria-label="Dismiss">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </p>
+  }
+  @if (successMessage(); as message) {
+    <p class="success-banner" role="status">
+      {{ message }}
+      <button type="button" class="banner-dismiss" (click)="dismissSuccess()" aria-label="Dismiss">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </p>
+  }
+
+  @if (loading()) {
+    <section class="empty-state">Loading settings...</section>
+  } @else {
+  @if (settings(); as data) {
+    <div class="settings-layout">
+      <!-- Category navigation -->
+      <aside class="settings-nav">
+        <p class="nav-heading">Categories</p>
+        <ul>
+          @for (category of categories; track category.id) {
+            <li>
+              <button
+                type="button"
+                class="nav-item"
+                [class.active]="activeCategory() === category.id"
+                (click)="setCategory(category.id)"
+              >
+                <span class="material-symbols-outlined">{{ category.icon }}</span>
+                <span class="nav-text">
+                  <strong>{{ category.label }}</strong>
+                  <small>{{ category.description }}</small>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </aside>
+
+      <div class="settings-content">
+        <!-- COMPANY PROFILE -->
+        @if (activeCategory() === 'company') {
+          <section class="panel">
+            <header class="panel-header">
+              <div>
+                <h2>Company Profile</h2>
+                <p class="muted">Legal identity, GSTIN and contact details.</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="secondary-action" (click)="discardCompany()" [disabled]="!companyDirty() || savingCompany()">Discard</button>
+                <button type="button" class="primary-action" (click)="saveCompany()" [disabled]="!companyDirty() || savingCompany()">
+                  {{ savingCompany() ? 'Saving...' : 'Save Changes' }}
+                </button>
+              </div>
+            </header>
+
+            <div class="form-grid">
+              <label class="span-2">
+                <span>Legal Business Name *</span>
+                <input
+                  type="text"
+                  required
+                  maxlength="200"
+                  [value]="companyForm().legalName"
+                  (input)="updateCompanyField('legalName', $any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>GSTIN / Tax ID</span>
+                <input
+                  type="text"
+                  maxlength="15"
+                  class="mono"
+                  placeholder="27ABCDE1234F1Z5"
+                  [value]="companyForm().gstin"
+                  (input)="updateCompanyField('gstin', $any($event.target).value.toUpperCase())"
+                />
+              </label>
+              <label class="span-2">
+                <span>Registered Office Address</span>
+                <textarea
+                  rows="3"
+                  maxlength="1000"
+                  [value]="companyForm().registeredAddress"
+                  (input)="updateCompanyField('registeredAddress', $any($event.target).value)"
+                ></textarea>
+              </label>
+              <label>
+                <span>Logo URL</span>
+                <input
+                  type="text"
+                  maxlength="500"
+                  placeholder="https://..."
+                  [value]="companyForm().logoUrl"
+                  (input)="updateCompanyField('logoUrl', $any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Primary Email</span>
+                <input
+                  type="email"
+                  maxlength="200"
+                  [value]="companyForm().email"
+                  (input)="updateCompanyField('email', $any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Contact Phone</span>
+                <input
+                  type="tel"
+                  maxlength="40"
+                  [value]="companyForm().phone"
+                  (input)="updateCompanyField('phone', $any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Website</span>
+                <input
+                  type="url"
+                  maxlength="200"
+                  placeholder="https://example.com"
+                  [value]="companyForm().website"
+                  (input)="updateCompanyField('website', $any($event.target).value)"
+                />
+              </label>
+            </div>
+
+            @if (companyAudit()) {
+              <p class="audit-line">
+                <span class="material-symbols-outlined">info</span>
+                {{ companyAudit() }}
+              </p>
+            }
+          </section>
+        }
+
+        <!-- FINANCIAL CONFIG -->
+        @if (activeCategory() === 'financial') {
+          <section class="panel">
+            <header class="panel-header">
+              <div>
+                <h2>Financial Settings</h2>
+                <p class="muted">Currency, fiscal year and default tax / payment term.</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="secondary-action" (click)="discardFinancial()" [disabled]="!financialDirty() || savingFinancial()">Discard</button>
+                <button type="button" class="primary-action" (click)="saveFinancial()" [disabled]="!financialDirty() || savingFinancial()">
+                  {{ savingFinancial() ? 'Saving...' : 'Save Changes' }}
+                </button>
+              </div>
+            </header>
+
+            <div class="form-grid">
+              <label>
+                <span>Primary Currency *</span>
+                <select
+                  [value]="financialForm().primaryCurrency"
+                  (change)="updateFinancialField('primaryCurrency', $any($event.target).value)"
+                >
+                  @for (currency of data.options.currencies; track currency.code) {
+                    <option [value]="currency.code">{{ currency.label }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Fiscal Year Start *</span>
+                <select
+                  [value]="financialForm().fiscalYearStartMonth"
+                  (change)="updateFinancialField('fiscalYearStartMonth', +$any($event.target).value)"
+                >
+                  @for (month of data.options.fiscalYearMonths; track month.month) {
+                    <option [value]="month.month">{{ month.label }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Default Tax Rate</span>
+                <select
+                  [value]="financialForm().defaultTaxRateId ?? ''"
+                  (change)="updateFinancialField('defaultTaxRateId', parseOptionalNumber($any($event.target).value))"
+                >
+                  <option value="">None</option>
+                  @for (rate of data.options.taxRates; track rate.id) {
+                    <option [value]="rate.id">{{ rate.name }} ({{ rate.rate | number:'1.0-2' }}%)</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Default Payment Term</span>
+                <select
+                  [value]="financialForm().defaultPaymentTermId ?? ''"
+                  (change)="updateFinancialField('defaultPaymentTermId', parseOptionalNumber($any($event.target).value))"
+                >
+                  <option value="">None</option>
+                  @for (term of data.options.paymentTerms; track term.id) {
+                    <option [value]="term.id">{{ term.name }} ({{ term.days }}d)</option>
+                  }
+                </select>
+              </label>
+            </div>
+
+            <div class="readout-grid">
+              <div>
+                <span class="muted small">Active Currency</span>
+                <strong class="primary">{{ data.financial.primaryCurrency }}</strong>
+              </div>
+              <div>
+                <span class="muted small">Fiscal Year Start</span>
+                <strong>{{ data.financial.fiscalYearStartLabel }}</strong>
+              </div>
+              <div>
+                <span class="muted small">Default Tax</span>
+                <strong>
+                  @if (data.financial.defaultTaxRate; as tax) {
+                    {{ tax.name }} ({{ tax.rate | number:'1.0-2' }}%)
+                  } @else {
+                    Not set
+                  }
+                </strong>
+              </div>
+              <div>
+                <span class="muted small">Default Term</span>
+                <strong>
+                  @if (data.financial.defaultPaymentTerm; as term) {
+                    {{ term.name }} ({{ term.days }}d)
+                  } @else {
+                    Not set
+                  }
+                </strong>
+              </div>
+            </div>
+
+            @if (financialAudit()) {
+              <p class="audit-line">
+                <span class="material-symbols-outlined">info</span>
+                {{ financialAudit() }}
+              </p>
+            }
+          </section>
+        }
+
+        <!-- INVOICE CONFIG -->
+        @if (activeCategory() === 'invoice') {
+          <section class="panel">
+            <header class="panel-header">
+              <div>
+                <h2>Invoice Configuration</h2>
+                <p class="muted">Numbering scheme used when new sales invoices are issued.</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="secondary-action" (click)="discardInvoice()" [disabled]="!invoiceDirty() || savingInvoice()">Discard</button>
+                <button type="button" class="primary-action" (click)="saveInvoice()" [disabled]="!invoiceDirty() || savingInvoice()">
+                  {{ savingInvoice() ? 'Saving...' : 'Save Changes' }}
+                </button>
+              </div>
+            </header>
+
+            <div class="form-grid invoice-grid">
+              <div class="invoice-fields">
+                <label>
+                  <span>Invoice Prefix *</span>
+                  <input
+                    type="text"
+                    required
+                    maxlength="20"
+                    class="mono"
+                    [value]="invoiceForm().prefix"
+                    (input)="updateInvoiceField('prefix', $any($event.target).value)"
+                  />
+                </label>
+                <label>
+                  <span>Next Number *</span>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    class="mono"
+                    [value]="invoiceForm().nextNumber"
+                    (input)="updateInvoiceField('nextNumber', +$any($event.target).value)"
+                  />
+                </label>
+                <label>
+                  <span>Number Padding *</span>
+                  <select
+                    [value]="invoiceForm().padding"
+                    (change)="updateInvoiceField('padding', +$any($event.target).value)"
+                  >
+                    <option [value]="4">4 Digits (0001)</option>
+                    <option [value]="5">5 Digits (00001)</option>
+                    <option [value]="6">6 Digits (000001)</option>
+                    <option [value]="8">8 Digits (00000001)</option>
+                  </select>
+                </label>
+              </div>
+
+              <aside class="invoice-preview">
+                <span class="muted small">Live Preview</span>
+                <div class="preview-card">
+                  <header>
+                    <span class="material-symbols-outlined">business</span>
+                    <div class="text-right">
+                      <h5>INVOICE</h5>
+                      <p class="mono">#{{ invoicePreview() }}</p>
+                    </div>
+                  </header>
+                  <div class="preview-rows">
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <footer>
+                    <span class="muted small">Amount Due</span>
+                    <strong>{{ 0 | currency:'INR':'symbol':'1.2-2' }}</strong>
+                  </footer>
+                </div>
+              </aside>
+            </div>
+
+            @if (invoiceAudit()) {
+              <p class="audit-line">
+                <span class="material-symbols-outlined">info</span>
+                {{ invoiceAudit() }}
+              </p>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+  }
+</main>

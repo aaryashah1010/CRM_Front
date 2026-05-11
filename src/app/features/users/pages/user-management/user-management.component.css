@@ -469,8 +469,16 @@ th {
   margin-top: 20px;
 }
 
-.checkbox-label input {
-  width: auto;
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--primary);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  width: 18px;
 }
 
 .modal footer {

@@ -66,7 +66,7 @@ export function formatCurrency(value: number): string {
 
 export function formatQuantity(value: number, unit = ''): string {
   const formatted = new Intl.NumberFormat('en-IN', {
-    maximumFractionDigits: 3,
+    maximumFractionDigits: 2,
   }).format(value || 0);
   return unit ? `${formatted} ${unit}` : formatted;
 }

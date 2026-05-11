@@ -86,6 +86,7 @@ export class ProductManagementComponent implements OnInit {
     reorderQuantity: [0, [Validators.min(0)]],
     specificationsText: [''],
     isActive: [true],
+    openingStock: [0, [Validators.min(0)]],
   });
 
   readonly stockForm = this.fb.nonNullable.group({
@@ -221,6 +222,7 @@ export class ProductManagementComponent implements OnInit {
       reorderQuantity: 0,
       specificationsText: '',
       isActive: true,
+      openingStock: 0,
     });
     this.isFormOpen.set(true);
   }
@@ -289,9 +291,13 @@ export class ProductManagementComponent implements OnInit {
     }
 
     this.isSaving.set(true);
-    const request = this.formMode() === 'create'
-      ? this.productService.createProduct(payload)
-      : this.productService.updateProduct(this.selectedProduct()!.id, payload);
+    let request;
+    if (this.formMode() === 'create') {
+      request = this.productService.createProduct(payload);
+    } else {
+      const { openingStock: _ignored, ...updatePayload } = payload;
+      request = this.productService.updateProduct(this.selectedProduct()!.id, updatePayload);
+    }
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.onSaveSuccess(),

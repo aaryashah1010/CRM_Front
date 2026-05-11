@@ -1,0 +1,289 @@
+<main class="reports-page">
+  <header class="page-header">
+    <div>
+      <nav>ERP / <strong>Reports</strong></nav>
+      <h1>Reporting &amp; Analytics</h1>
+      <p>Financial performance, GST liability, top products and inventory health for the selected window.</p>
+    </div>
+    <div class="header-actions">
+      <button class="secondary-action" type="button" (click)="refresh()" [disabled]="loading()">
+        <span class="material-symbols-outlined">refresh</span>
+        Refresh
+      </button>
+      <button class="secondary-action" type="button" (click)="exportCsv()" [disabled]="loading() || !overview()">
+        <span class="material-symbols-outlined">download</span>
+        Export CSV
+      </button>
+    </div>
+  </header>
+
+  <section class="filter-card" aria-label="Report filters">
+    <div class="filter-group">
+      <label class="filter-label">Date Range</label>
+      <div class="preset-row">
+        @for (preset of presets; track preset.id) {
+          <button
+            type="button"
+            class="preset-chip"
+            [class.active]="presetId() === preset.id"
+            (click)="applyPreset(preset.id)"
+          >{{ preset.label }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label" for="from-date">From</label>
+      <input id="from-date" type="date" [value]="fromDate()" (change)="onFromDateChange($any($event.target).value)" />
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="to-date">To</label>
+      <input id="to-date" type="date" [value]="toDate()" (change)="onToDateChange($any($event.target).value)" />
+    </div>
+
+    @if (presetId() === 'custom') {
+      <button class="primary-action" type="button" (click)="applyCustomRange()" [disabled]="loading() || !fromDate() || !toDate()">
+        Apply Range
+      </button>
+    }
+  </section>
+
+  @if (errorMessage(); as error) {
+    <p class="error-banner" role="alert">{{ error }}</p>
+  }
+
+  @if (loading()) {
+    <section class="empty-state">Loading reports...</section>
+  } @else {
+  @if (overview(); as data) {
+    <!-- Financial Analytics + Margin Summary -->
+    <section class="grid grid-12">
+      <article class="panel grid-col-8">
+        <header>
+          <div>
+            <h2>Financial Analytics</h2>
+            <p class="muted">Revenue vs Expense (Quarterly Trend)</p>
+          </div>
+        </header>
+
+        @if (chartBars().length === 0) {
+          <p class="empty-row">No financial activity in the selected window.</p>
+        } @else {
+          <div class="chart-area">
+            @for (bar of chartBars(); track trackQuarter($index, bar)) {
+              <div class="chart-column">
+                <div class="bar-stack" [title]="bar.point.label">
+                  <div class="bar bar-revenue" [style.height.%]="bar.revenueHeight"></div>
+                  <div class="bar bar-expense" [style.height.%]="bar.expenseHeight"></div>
+                </div>
+                <span class="chart-label">{{ bar.point.label }}</span>
+              </div>
+            }
+          </div>
+          <div class="chart-legend">
+            <span><i class="dot dot-revenue"></i> Revenue</span>
+            <span><i class="dot dot-expense"></i> Expense</span>
+          </div>
+        }
+      </article>
+
+      <div class="grid-col-4 stack">
+        <article class="panel panel-primary">
+          <p class="kpi-label">Gross Profit Margin</p>
+          <h3 class="kpi-value">{{ data.financial.totals.grossProfitMargin | number:'1.0-2' }}%</h3>
+          <div class="progress-track">
+            <span [style.width.%]="data.financial.totals.grossProfitMargin > 0 ? data.financial.totals.grossProfitMargin : 0"></span>
+          </div>
+          <p class="kpi-sub">
+            <span class="material-symbols-outlined">{{ data.financial.totals.netProfit >= 0 ? 'trending_up' : 'trending_down' }}</span>
+            {{ data.financial.totals.netProfit | currency:'INR':'symbol':'1.0-0' }} net profit
+          </p>
+        </article>
+
+        <article class="panel">
+          <p class="kpi-label muted">Total Net Profit</p>
+          <h3 class="kpi-value primary">{{ data.financial.totals.netProfit | currency:'INR':'symbol':'1.0-2' }}</h3>
+          <p class="mono small muted">
+            @if (data.financial.totals.lastInvoiceDate) {
+              Last invoice: {{ data.financial.totals.lastInvoiceDate }}
+            } @else {
+              No invoices in window.
+            }
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sales by Customer + Top Products -->
+    <section class="grid grid-12">
+      <article class="panel grid-col-5">
+        <header>
+          <div>
+            <h2>Sales by Customer</h2>
+            <p class="muted">Top {{ data.salesByCustomer.items.length }} of {{ data.salesByCustomer.totalUnits }} units sold</p>
+          </div>
+        </header>
+
+        <div class="donut-wrap">
+          <div class="donut">
+            <div class="donut-center">
+              <strong>{{ data.salesByCustomer.totalUnits | number:'1.0-0' }}</strong>
+              <span>Total Units</span>
+            </div>
+          </div>
+        </div>
+
+        @if (data.salesByCustomer.items.length === 0) {
+          <p class="empty-row">No sales in the selected window.</p>
+        } @else {
+          <ul class="legend-list">
+            @for (item of data.salesByCustomer.items; track trackCustomer($index, item)) {
+              <li>
+                <span class="legend-name">
+                  <i class="dot" [class]="'dot-rank-' + ($index + 1)"></i>
+                  {{ item.name }}
+                </span>
+                <span class="legend-meta mono">{{ item.sharePercent | number:'1.0-2' }}%</span>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+
+      <article class="panel grid-col-7 no-pad">
+        <header class="panel-header-padded">
+          <div>
+            <h2>Top Performing Products</h2>
+            <p class="muted">{{ data.range.fromDate }} → {{ data.range.toDate }}</p>
+          </div>
+        </header>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="numeric">Units Sold</th>
+                <th class="numeric">Revenue</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (data.topProducts.items.length === 0) {
+                <tr><td colspan="4" class="empty-cell">No product sales recorded in the selected window.</td></tr>
+              } @else {
+                @for (product of data.topProducts.items; track trackProduct($index, product)) {
+                  <tr>
+                    <td>
+                      <strong>{{ product.name }}</strong>
+                      <small class="muted mono">{{ product.sku }}</small>
+                    </td>
+                    <td class="numeric mono">{{ product.unitsSold | number:'1.0-0' }} {{ product.unit }}</td>
+                    <td class="numeric mono">{{ product.revenue | currency:'INR':'symbol':'1.0-0' }}</td>
+                    <td>
+                      <span class="status-pill" [attr.data-stock]="product.stockStatus">
+                        {{ stockBadgeLabel(product.stockStatus) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- GST + Inventory Analytics -->
+    <section class="grid grid-12">
+      <article class="panel grid-col-6">
+        <header>
+          <div>
+            <h2>GST / Tax Reporting</h2>
+            <p class="muted">Computed from invoices and goods received in the selected window.</p>
+          </div>
+        </header>
+
+        <div class="tax-grid">
+          <div class="tax-card tax-credit">
+            <span class="muted small">Input Tax Credit</span>
+            <strong>{{ data.gst.inputTaxCredit | currency:'INR':'symbol':'1.0-2' }}</strong>
+            <small class="muted">on {{ data.gst.inputTaxableAmount | currency:'INR':'symbol':'1.0-0' }} purchases</small>
+          </div>
+          <div class="tax-card tax-liability">
+            <span class="muted small">Output Liability</span>
+            <strong>{{ data.gst.outputLiability | currency:'INR':'symbol':'1.0-2' }}</strong>
+            <small class="muted">on {{ data.gst.outputTaxableAmount | currency:'INR':'symbol':'1.0-0' }} sales</small>
+          </div>
+        </div>
+
+        <div class="tax-payable">
+          <div>
+            <p class="kpi-label">Net Tax Payable</p>
+            <small class="muted">{{ data.gst.range.fromDate }} → {{ data.gst.range.toDate }}</small>
+          </div>
+          <strong [class.credit]="data.gst.netTaxPayable < 0">
+            {{ data.gst.netTaxPayable | currency:'INR':'symbol':'1.0-2' }}
+          </strong>
+        </div>
+      </article>
+
+      <article class="panel grid-col-6">
+        <header>
+          <div>
+            <h2>Inventory Analytics</h2>
+            <p class="muted">Stock valuation and turnover health.</p>
+          </div>
+        </header>
+
+        <div class="inventory-row">
+          <span class="icon-tile primary">
+            <span class="material-symbols-outlined">warehouse</span>
+          </span>
+          <div class="inventory-body">
+            <div class="inventory-head">
+              <p>Stock Valuation</p>
+              <strong class="mono">{{ data.inventory.stockValuation | currency:'INR':'symbol':'1.0-0' }}</strong>
+            </div>
+            <div class="progress-track">
+              <span [style.width.%]="data.inventory.stockSharePercent"></span>
+            </div>
+            <small class="muted">{{ data.inventory.stockSharePercent | number:'1.0-2' }}% of total asset value held in stock</small>
+          </div>
+        </div>
+
+        <div class="inventory-row">
+          <span class="icon-tile warn">
+            <span class="material-symbols-outlined">sync_alt</span>
+          </span>
+          <div class="inventory-body">
+            <div class="inventory-head">
+              <p>Turnover Rate</p>
+              <strong class="mono">{{ data.inventory.turnoverRate | number:'1.0-2' }}x</strong>
+            </div>
+            <div class="progress-track">
+              <span [style.width.%]="data.inventory.turnoverTarget ? (data.inventory.turnoverRate / data.inventory.turnoverTarget) * 100 : 0"></span>
+            </div>
+            <small class="muted">Target rate: {{ data.inventory.turnoverTarget }}x per annum</small>
+          </div>
+        </div>
+
+        <div class="inventory-grid">
+          <div>
+            <span class="muted small">Total Products</span>
+            <strong>{{ data.inventory.totalProducts | number:'1.0-0' }}</strong>
+          </div>
+          <div>
+            <span class="muted small">Low Stock</span>
+            <strong class="warn-text">{{ data.inventory.lowStockItems | number:'1.0-0' }}</strong>
+          </div>
+          <div>
+            <span class="muted small">Out of Stock</span>
+            <strong class="danger-text">{{ data.inventory.outOfStockItems | number:'1.0-0' }}</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+  }
+  }
+</main>

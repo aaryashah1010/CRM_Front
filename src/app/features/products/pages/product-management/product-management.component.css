@@ -55,7 +55,8 @@ th { background: var(--surface-container); color: var(--on-surface-variant); fon
 .form-grid label { color: var(--on-surface-variant); display: grid; font-size: 12px; font-weight: 700; gap: 6px; text-transform: uppercase; }
 .wide { grid-column: 1 / -1; }
 .checkbox-label { align-items: center; display: flex !important; gap: 8px; }
-.checkbox-label input { min-height: auto; width: auto; }
+.checkbox-label input[type="checkbox"] { accent-color: var(--primary); background: transparent; border: 0; cursor: pointer; height: 18px; min-height: 0; padding: 0; width: 18px; }
+.field-hint { color: var(--on-surface-variant); font-size: 11px; font-style: normal; font-weight: 400; text-transform: none; }
 .modal footer { border-top: 1px solid var(--outline-variant); justify-content: flex-end; }
 button:disabled { cursor: not-allowed; opacity: .5; }
 @media (max-width: 980px) { .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

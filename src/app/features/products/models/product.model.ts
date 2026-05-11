@@ -111,6 +111,7 @@ export interface SaveProductRequest {
   reorderQuantity: number;
   specifications?: Record<string, unknown> | null;
   isActive: boolean;
+  openingStock?: number;
 }
 
 export type UpdateProductRequest = Partial<SaveProductRequest>;

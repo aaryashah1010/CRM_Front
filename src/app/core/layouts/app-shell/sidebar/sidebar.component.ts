@@ -37,8 +37,8 @@ export class SidebarComponent {
     { label: 'Invoices',            icon: 'receipt_long',  path: '/invoices' },
     { label: 'Inventory',           icon: 'warehouse',     path: '/inventory' },
     { label: 'Vendor Payments',     icon: 'payments',      path: '/payments' },
-    { label: 'Reports',             icon: 'bar_chart',     path: null },
-    { label: 'Settings',            icon: 'settings',      path: null },
+    { label: 'Reports',             icon: 'bar_chart',     path: '/reports' },
+    { label: 'Settings',            icon: 'settings',      path: '/settings' },
   ];
 
   logout(): void {

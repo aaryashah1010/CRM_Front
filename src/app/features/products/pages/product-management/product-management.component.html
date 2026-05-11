@@ -184,6 +184,13 @@
         <label>Cost price <input type="number" min="0" formControlName="costPrice"></label>
         <label>Reorder level <input type="number" min="0" formControlName="reorderLevel"></label>
         <label>Reorder quantity <input type="number" min="0" formControlName="reorderQuantity"></label>
+        @if (formMode() === 'create') {
+          <label>
+            Opening Stock
+            <input type="number" min="0" step="0.001" formControlName="openingStock" placeholder="0">
+            <span class="field-hint">Initial quantity added as an opening balance movement.</span>
+          </label>
+        }
         <label class="wide">Description <textarea formControlName="description" rows="3"></textarea></label>
         <label class="wide">Specifications JSON <textarea formControlName="specificationsText" rows="5"></textarea></label>
         <label class="checkbox-label"><input type="checkbox" formControlName="isActive"> Active product</label>

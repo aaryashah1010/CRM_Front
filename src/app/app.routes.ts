@@ -90,6 +90,16 @@ export const routes: Routes = [
           import('./features/payments/payments.routes').then((m) => m.paymentsRoutes),
       },
       {
+        path: 'reports',
+        loadChildren: () =>
+          import('./features/reports/reports.routes').then((m) => m.REPORTS_ROUTES),
+      },
+      {
+        path: 'settings',
+        loadChildren: () =>
+          import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
+      },
+      {
         path: '',
         pathMatch: 'full',
         redirectTo: 'users',

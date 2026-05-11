@@ -16,6 +16,7 @@ export interface ProductFormValue {
   reorderQuantity: number;
   specificationsText: string;
   isActive: boolean;
+  openingStock: number;
 }
 
 export interface StockAdjustmentFormValue {
@@ -46,6 +47,7 @@ export function buildProductPayload(value: ProductFormValue): SaveProductRequest
     reorderQuantity: Number(value.reorderQuantity || 0),
     specifications: specifications ? JSON.parse(specifications) as Record<string, unknown> : null,
     isActive: value.isActive,
+    openingStock: Number(value.openingStock || 0),
   };
 }
 
@@ -67,7 +69,7 @@ export function formatCurrency(value: number): string {
 }
 
 export function formatQuantity(value: number, unit?: string): string {
-  return `${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 }).format(value || 0)} ${unit || ''}`.trim();
+  return `${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value || 0)} ${unit || ''}`.trim();
 }
 
 export function readHttpError(error: HttpErrorResponse): string {
